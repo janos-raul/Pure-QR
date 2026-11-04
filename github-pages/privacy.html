@@ -35,7 +35,7 @@
     <main class="max-w-3xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
         <header class="mb-12">
             <h1 class="text-4xl font-black mb-4">Privacy Policy</h1>
-            <p class="text-slate-500 italic">Last updated: April 13, 2026</p>
+            <p class="text-slate-500 italic">Last updated: November 4, 2026</p>
         </header>
 
         <div class="prose prose-slate lg:prose-lg max-w-none">
@@ -67,7 +67,7 @@
                 </h2>
                 <p>Pure-QR does not request or use internet permissions. The app cannot send or receive data over the
                     network.</p>
-                <p>The app includes a link to the PureQR website. Tapping it opens your default browser as a separate app — PureQR itself
+                <p>The app includes a link to the Pure-QR website. Tapping it opens your default browser as a separate app — Pure-QR itself
                    does not make any network requests or transmit any data.</p>
             </section>
 
@@ -90,15 +90,27 @@
 
             <section class="mb-10">
                 <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
-                    <i data-lucide="search" class="w-6 h-6"></i>
+                    <i data-lucide="scan-search" class="w-6 h-6"></i>
                     4. Payload Inspection
                 </h2>
                 <p class="mb-4">Pure-QR includes a Payload Inspector feature designed to increase transparency:</p>
                 <ul class="list-disc pl-6 space-y-2">
                     <li>When a code is scanned, you can view the raw text payload.</li>
-                    <li>The app automatically identifies common tracking parameters (e.g., UTM sources, affiliate IDs)
-                        to alert you to potential tracking by the entity that created the code.</li>
+                    <li>The app automatically identifies common tracking parameters (e.g., UTM sources, affiliate IDs) to alert you to potential tracking by the entity that created the code.</li>
                     <li>This analysis is performed 100% locally on your device.</li>
+                    <li>The scanned payload data is never transmitted or shared.</li>
+                </ul>
+            </section>
+
+            <section class="mb-10">
+                <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
+                    <i data-lucide="share-2" class="w-6 h-6"></i>
+                    5. System Integration &amp; Sharing
+                </h2>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li>You can share text or links from other apps to Pure-QR to generate codes.</li>
+                    <li>This interaction is handled locally via the Android intent system.</li>
+                    <li>Pure-QR does not track which apps share data with it.</li>
                 </ul>
             </section>
 
@@ -107,24 +119,53 @@
                     <i data-lucide="users" class="w-6 h-6"></i>
                     6. Contact Access (Optional)
                 </h2>
-                <p>If you choose to import a contact to generate a vCard QR code, the app uses the system contact
-                    picker. Pure-QR receives temporary access only to the chosen contact. The data is used solely to
-                    generate a QR code and is not stored, uploaded, or shared.</p>
+                <p class="mb-4">If you choose to import a contact to generate a vCard QR code:</p>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li>The app uses the system contact picker.</li>
+                    <li>You select the contact manually.</li>
+                    <li>Pure-QR receives temporary access only to the chosen contact.</li>
+                    <li>The data is used solely to generate a QR code.</li>
+                    <li>The data is not stored, not uploaded, and not shared.</li>
+                </ul>
+                <p class="mt-4">Pure-QR never accesses your full contact list.</p>
+            </section>
+
+            <section class="mb-10">
+                <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
+                    <i data-lucide="folder" class="w-6 h-6"></i>
+                    7. File Access
+                </h2>
+                <p class="mb-4">When saving PNG or PDF files:</p>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li>Files are stored locally on your device in the Pictures or Documents folders.</li>
+                    <li>Pure-QR does not access any other files on your device.</li>
+                    <li>No file data is transmitted or collected.</li>
+                </ul>
+            </section>
+
+            <section class="mb-10">
+                <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
+                    <i data-lucide="baby" class="w-6 h-6"></i>
+                    8. Children’s Privacy
+                </h2>
+                <p>Pure-QR does not collect any data from users of any age, including children.</p>
             </section>
 
             <section class="mb-10">
                 <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
                     <i data-lucide="file-text" class="w-6 h-6"></i>
-                    7. File Access
+                    9. Changes to This Policy
                 </h2>
-                <p>When saving PNG or PDF files, they are stored locally on your device in the Pictures or Documents
-                    folders. Pure-QR does not access any other files on your device.</p>
+                <p>If this privacy policy is updated, the new version will be posted on this page, and significant changes will be noted in the app’s Google Play release notes.</p>
             </section>
 
             <section class="mb-10 border-t border-slate-200 pt-10">
-                <h2 class="text-xl font-bold mb-4">Contact</h2>
-                <p>If you have questions about this privacy policy, you can contact the developer at:</p>
-                <a href="mailto:janos.szabo@gmail.com" class="text-indigo-600 font-medium">janos.szabo@gmail.com</a>
+                <h2 class="text-xl font-bold mb-4">10. Contact</h2>
+                <p class="mb-2">If you have questions about this privacy policy, you can contact the developer at:</p>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li><a href="mailto:janos.szabo@gmail.com" class="text-indigo-600 font-medium">janos.szabo@gmail.com</a></li>
+                    <li><a href="https://pure-qr.eu" class="text-indigo-600 font-medium">https://pure-qr.eu</a></li>
+                </ul>
             </section>
         </div>
     </main>

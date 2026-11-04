@@ -1,5 +1,5 @@
 Pure-QR – Privacy Policy
-Last updated: April 22, 2026
+Last updated: November 4, 2026
 
 Pure-QR is committed to protecting your privacy. This app is designed to operate 100% offline and does not collect, store, or transmit any personal data.
 
@@ -57,7 +57,7 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
    Pure-QR does not collect any data from users of any age, including children.
 
 9. Changes to This Policy
-   If this privacy policy is updated, the new version will be posted in the app or the repository.
+   If this privacy policy is updated, the new version will be posted on the Pure-QR website (https://pure-qr.eu/privacy.html), and significant changes will be noted in the app’s Google Play release notes.
 
 10. Contact
    If you have questions about this privacy policy, you can contact the developer at:
