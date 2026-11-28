@@ -38,7 +38,7 @@
     <main class="max-w-3xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
         <header class="mb-12">
             <h1 class="text-4xl font-black mb-4">Terms of Service</h1>
-            <p class="text-slate-500 italic">Effective: November 4, 2026</p>
+            <p class="text-slate-500 italic">Effective: November 28, 2026</p>
         </header>
 
         <div class="prose prose-slate lg:prose-lg max-w-none">
@@ -68,9 +68,10 @@
                     <i data-lucide="qr-code" class="w-6 h-6"></i>
                     3. What the App Does
                 </h2>
-                <p>Pure-QR lets you scan and create QR codes on your device. The app works offline: scanning and code
-                    generation happen entirely on your phone, and we do not collect, store, or transmit the content you
-                    scan or create. See our <a href="../privacy.html" class="text-indigo-600 font-medium">Privacy Policy</a>
+                <p>Pure-QR lets you scan and create QR codes and barcodes on your device, and its Payload Inspector checks
+                    what a scanned code contains before you act on it. The app works offline and has no internet access:
+                    scanning and code generation happen entirely on your phone, and we do not collect, store, or transmit
+                    the content you scan or create. See our <a href="../privacy.html" class="text-indigo-600 font-medium">Privacy Policy</a>
                     for details.</p>
             </section>
 
@@ -90,11 +91,16 @@
             <section class="mb-10">
                 <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
                     <i data-lucide="key-round" class="w-6 h-6"></i>
-                    5. Your License
+                    5. Source Code and Your License
                 </h2>
-                <p>When you buy Pure-QR, you get a personal, non-exclusive, non-transferable license to install and use it
-                    on devices linked to your Google account, as allowed by Google Play. You may not copy, resell,
-                    redistribute, or reverse engineer the app, except where the law allows it.</p>
+                <p class="mb-4">The source code of Pure-QR is licensed under the GNU General Public License, version 3 or (at
+                    your option) any later version. Anyone may build Pure-QR from the source code and use, share, and
+                    change it under that license. The source is available at <a href="https://github.com/janos-raul/Pure-QR" class="text-indigo-600 font-medium">github.com/janos-raul/Pure-QR</a>.</p>
+                <p class="mb-4">When you buy Pure-QR on Google Play, you get the signed, maintained build, with its
+                    updates, for devices linked to your Google account, as allowed by Google Play. The purchase is not a
+                    charge for the source code. Nothing in these terms takes away any right the GPL gives you.</p>
+                <p>“Pure-QR” and the Pure-QR logo are not covered by the GPL. Forks and redistributed builds must use a
+                    different name and icon.</p>
             </section>
 
             <section class="mb-10">
@@ -108,6 +114,12 @@
                     careful with codes from unknown sources.</p>
                 <p>You are also responsible for the QR codes you create and how you use them. Don’t use Pure-QR to create
                     codes for illegal, fraudulent, or harmful purposes.</p>
+                <p class="mt-4">The Payload Inspector is a guide, not a guarantee. It runs simple checks on the text of a
+                    code, on your device, and shows a risk level. “Low risk” does not mean a code is safe, and the
+                    Inspector can miss threats or flag harmless codes. It never opens or looks up links, so it cannot
+                    know whether a site is on a blocklist. You remain responsible for what you open or use. Numbers in
+                    barcodes such as EAN and UPC are normally issued by GS1 or similar bodies. Pure-QR does not register
+                    or verify them, so you are responsible for the numbers you use.</p>
             </section>
 
             <section class="mb-10">
@@ -117,7 +129,7 @@
                 </h2>
                 <p>We may release updates that fix problems, add features, or change how the app works. We aim to keep
                     Pure-QR available and working, but we can’t guarantee it will be compatible with every device or
-                    Android version.</p>
+                    Android version. Pure-QR needs Android 7.0 or later.</p>
             </section>
 
             <section class="mb-10">
@@ -125,8 +137,8 @@
                     <i data-lucide="scale" class="w-6 h-6"></i>
                     8. Warranty and Liability
                 </h2>
-                <p class="mb-4">We build Pure-QR with care, but it is provided as it is, without promises that it will always
-                    be error-free. To the extent the law allows, the developer is not liable for indirect or consequential
+                <p class="mb-4">We build Pure-QR with care, but it is provided “as is”, without warranty of any kind, as set
+                    out in sections 15 and 16 of the GNU General Public License. To the extent the law allows, the developer is not liable for indirect or consequential
                     losses arising from your use of the app, including losses caused by content in QR codes you scan. Our
                     total liability is limited to the amount you paid for the app.</p>
                 <p>These limits don’t apply where the law doesn’t allow them, including liability for death or personal
