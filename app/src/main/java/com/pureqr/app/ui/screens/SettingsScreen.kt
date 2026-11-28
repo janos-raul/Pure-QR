@@ -1,6 +1,7 @@
 package com.pureqr.app.ui.screens
 
 //import androidx.compose.foundation.background
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +15,11 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.PrivacyTip
@@ -90,7 +96,7 @@ fun SettingsScreen(
             SettingsItem(
                 icon = Icons.Default.Security,
                 title = "Payload Inspector",
-                subtitle = "Advanced analysis of QR code content. Learn more about security features.",
+                subtitle = "Checks every scan for scams, look-alike links and trackers. Tap to see what it looks for.",
                 onClick = { showInspectorInfo = true }
             )
             SettingsItem(
@@ -198,69 +204,132 @@ fun InspectorInfoDialog(onDismiss: () -> Unit) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
                     Text(
-                        text = "Security Analysis",
+                        text = "Payload Inspector",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
 
-                Column(modifier = Modifier.padding(24.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+                    Text(
+                        text = "Before you open or use a code, Pure-QR reads what is inside it and checks it for known tricks. " +
+                            "You see exactly what was found, so you decide.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                    InspectorSectionTitle("Risk levels")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    RiskLevelRow(RiskLevel.LOW.color, "Safe", "Nothing suspicious was found.")
+                    RiskLevelRow(RiskLevel.INFO.color, "Worth a look", "Harmless, but there are details to know about, such as trackers.")
+                    RiskLevelRow(RiskLevel.MEDIUM.color, "Use caution", "The code triggers an action or looks unusual. Check before you continue.")
+                    RiskLevelRow(RiskLevel.HIGH.color, "Dangerous", "A known scam or attack technique. Do not open it unless you are sure.")
+
+                    Spacer(modifier = Modifier.height(28.dp))
+                    InspectorSectionTitle("What it checks")
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    SecurityInfoItem(
+                        icon = Icons.Default.Link,
+                        title = "Links",
+                        description = "Fake look-alike domains, hidden @ tricks, raw IP addresses, link shorteners, risky domain endings, sites imitating well-known brands, hidden redirects and unencrypted http.",
+                        color = RiskLevel.HIGH.color
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
                     SecurityInfoItem(
                         icon = Icons.Default.BugReport,
-                        title = "Look-Alike & Misleading Links",
-                        description = "Spots fake domains that mix alphabets, hidden @ tricks, raw IP addresses, link shorteners, risky domain endings and sites that imitate well-known brands.",
-                        color = Color(0xFFE57373)
+                        title = "Files",
+                        description = "Apps, installers, archives and macro documents, recognised by their real file type and not by what the link claims.",
+                        color = RiskLevel.HIGH.color
                     )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
+                    Spacer(modifier = Modifier.height(20.dp))
                     SecurityInfoItem(
-                        icon = Icons.Default.Policy,
-                        title = "Hidden Files, Phone Codes & Payments",
-                        description = "Identifies apps, installers, archives and macro documents by their real file type. Shows who you would call or text, and flags service codes, premium short codes, payment requests and open Wi-Fi networks.",
-                        color = Color(0xFFFFB74D)
+                        icon = Icons.Default.Phone,
+                        title = "Calls & texts",
+                        description = "Who you would call or text. Phone service codes such as *21*…# and premium short-code numbers are flagged.",
+                        color = RiskLevel.MEDIUM.color
                     )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
+                    Spacer(modifier = Modifier.height(20.dp))
                     SecurityInfoItem(
-                        icon = Icons.Default.Shield,
-                        title = "Deep Link Redirection",
-                        description = "Reveals redirects hidden inside a link, deep links that jump into other apps, and invisible or text-reversing characters used to disguise addresses.",
-                        color = Color(0xFF64B5F6)
+                        icon = Icons.Default.Payments,
+                        title = "Payments & accounts",
+                        description = "Payment requests (Bitcoin, UPI and others) and two-factor secret keys, which should be treated like passwords.",
+                        color = RiskLevel.MEDIUM.color
                     )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
+                    Spacer(modifier = Modifier.height(20.dp))
                     SecurityInfoItem(
-                        icon = Icons.Default.CheckCircle,
-                        title = "Security Scoring",
-                        description = "Our offline engine assigns a risk level (High, Moderate, or Low) to every scan and lists exactly what it found, so you can decide for yourself.",
-                        color = Color(0xFF81C784)
+                        icon = Icons.Default.Wifi,
+                        title = "Wi-Fi",
+                        description = "Open networks without a password, outdated WEP security and hidden networks.",
+                        color = RiskLevel.MEDIUM.color
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    SecurityInfoItem(
+                        icon = Icons.Default.VisibilityOff,
+                        title = "Hidden tricks & trackers",
+                        description = "Invisible or text-reversing characters used to disguise addresses, and tracking markers such as utm_ and fbclid.",
+                        color = RiskLevel.INFO.color
                     )
 
-                    Spacer(modifier = Modifier.height(48.dp))
-                    
+                    Spacer(modifier = Modifier.height(32.dp))
+
                     Text(
-                        text = "Everything is processed 100% locally on your device. No data is ever transmitted or stored.",
+                        text = "Everything is checked 100% on your device. The code is never sent anywhere and the checks need no internet. " +
+                            "It cannot know whether a website is safe, only what the code itself reveals.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    
+
                     Spacer(modifier = Modifier.height(24.dp))
-                    
+
                     Button(
                         onClick = onDismiss,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Text("Got it")
                     }
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun InspectorSectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary
+    )
+}
+
+@Composable
+private fun RiskLevelRow(color: Color, name: String, meaning: String) {
+    Row(
+        modifier = Modifier.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 5.dp)
+                .size(14.dp)
+                .background(color, CircleShape)
+        )
+        Spacer(modifier = Modifier.width(14.dp))
+        Column {
+            Text(text = name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = meaning,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
