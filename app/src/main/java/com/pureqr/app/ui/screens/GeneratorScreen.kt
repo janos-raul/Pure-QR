@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.CropOriginal
@@ -64,6 +65,8 @@ import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
 import com.pureqr.app.util.EventDates
+import com.pureqr.app.util.LogoPreset
+import com.pureqr.app.viewmodel.LogoChoice
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
@@ -129,6 +132,7 @@ fun GeneratorScreen(
     }
 
     LaunchedEffect(type) {
+        viewModel.attachContext(context)
         viewModel.setQrType(type)
     }
 
@@ -651,15 +655,17 @@ fun QrCustomizationSection(
                             )
                         }
                     }
-                    else -> LogoSelection(
-                        logo = uiState.logoBitmap,
-                        onPick = {
+                    else -> LogoPicker(
+                        qrType = uiState.qrType,
+                        choice = uiState.logoChoice,
+                        customLogo = uiState.logoBitmap,
+                        onSelect = { viewModel.selectLogo(it) },
+                        onPickImage = {
                             if (!logoPickerOpen) {
                                 logoPickerOpen = true
                                 logoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             }
-                        },
-                        onRemove = { viewModel.clearLogo() }
+                        }
                     )
                 }
             }
@@ -667,66 +673,109 @@ fun QrCustomizationSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LogoSelection(
-    logo: Bitmap?,
-    onPick: () -> Unit,
-    onRemove: () -> Unit
+private fun LogoPicker(
+    qrType: QrType,
+    choice: LogoChoice,
+    customLogo: Bitmap?,
+    onSelect: (LogoChoice) -> Unit,
+    onPickImage: () -> Unit
 ) {
+    val context = LocalContext.current
+    val autoPreset = LogoPreset.defaultFor(qrType)
+    // The preset that is currently shown in the code, if any
+    val shownPreset = when (choice) {
+        LogoChoice.Auto -> autoPreset
+        is LogoChoice.Preset -> choice.preset
+        else -> null
+    }
+    val noneSelected = choice == LogoChoice.None || (choice == LogoChoice.Auto && autoPreset == null)
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "Center Logo",
             style = MaterialTheme.typography.titleSmall
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(
-                        1.5.dp,
-                        MaterialTheme.colorScheme.outline,
-                        RoundedCornerShape(16.dp)
-                    )
-                    .clickable(onClickLabel = "Choose a logo image", onClick = onPick),
-                contentAlignment = Alignment.Center
-            ) {
-                if (logo != null) {
+            LogoTile(selected = noneSelected, description = "No logo", onClick = { onSelect(LogoChoice.None) }) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            LogoPreset.entries.forEach { preset ->
+                val bitmap = remember(preset) { preset.render(context, 112) }
+                LogoTile(
+                    selected = shownPreset == preset,
+                    description = preset.label,
+                    onClick = { onSelect(LogoChoice.Preset(preset)) }
+                ) {
                     Image(
-                        bitmap = logo.asImageBitmap(),
-                        contentDescription = "Selected logo",
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().padding(4.dp)
+                    )
+                }
+            }
+            LogoTile(
+                selected = choice == LogoChoice.Custom && customLogo != null,
+                description = "Choose your own image",
+                onClick = onPickImage
+            ) {
+                if (customLogo != null) {
+                    Image(
+                        bitmap = customLogo.asImageBitmap(),
+                        contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize().padding(4.dp).clip(CircleShape)
                     )
                 } else {
                     Icon(
                         Icons.Default.Image,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(22.dp)
                     )
-                }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = onPick) {
-                        Text(if (logo == null) "Choose image" else "Change")
-                    }
-                    if (logo != null) {
-                        TextButton(onClick = onRemove) { Text("Remove") }
-                    }
                 }
             }
         }
         Text(
-            text = "Shown in the middle of the code. Square images work best, and the code stays scannable.",
+            text = if (autoPreset != null && choice == LogoChoice.Auto)
+                "The ${autoPreset.label} logo is added automatically. Pick another, or the cross to remove it."
+            else
+                "Shown in the middle of the code, which stays scannable. Tap the picture tile to use your own image.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+@Composable
+private fun LogoTile(
+    selected: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .border(
+                width = if (selected) 3.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                shape = CircleShape
+            )
+            .clickable(onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+        content = content
+    )
 }
 
 @Composable

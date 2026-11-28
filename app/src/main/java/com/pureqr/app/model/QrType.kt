@@ -2,7 +2,7 @@ package com.pureqr.app.model
 
 enum class QrType(val label: String) {
     TEXT("Text"),
-    URL("URL"),
+    URL("Link"),
     WIFI("WiFi"),
     CONTACT("Contact (vCard)"),
     EMAIL("Email"),

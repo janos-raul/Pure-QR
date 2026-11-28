@@ -91,4 +91,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
+Icons in the ready-made logos are from [Material Icons](https://fonts.google.com/icons) (Apache License 2.0).
+
 Developed with ❤️ for a cleaner, safer mobile experience.

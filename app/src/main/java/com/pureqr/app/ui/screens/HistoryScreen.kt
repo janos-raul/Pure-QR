@@ -54,7 +54,8 @@ fun HistoryScreen(
             .filter {
                 q.isEmpty() ||
                     it.content.contains(q, ignoreCase = true) ||
-                    it.type.label.contains(q, ignoreCase = true)
+                    it.type.label.contains(q, ignoreCase = true) ||
+                    it.type.name.contains(q, ignoreCase = true)
             }
             .sortedByDescending { it.isFavorite }
     }

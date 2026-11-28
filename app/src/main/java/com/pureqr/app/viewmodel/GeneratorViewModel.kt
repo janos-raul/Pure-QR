@@ -18,6 +18,7 @@ import com.pureqr.app.model.QrType
 import com.pureqr.app.model.WifiData
 import com.pureqr.app.util.ContactHelper
 import com.pureqr.app.util.ImageLoader
+import com.pureqr.app.util.LogoPreset
 import com.pureqr.app.util.QrGenerator
 import com.pureqr.app.util.QrSvg
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** Which logo sits in the middle of the code. */
+sealed interface LogoChoice {
+    /** The default of the code type (Wi-Fi, Contact and Crypto have one); nothing for other types. */
+    data object Auto : LogoChoice
+    data object None : LogoChoice
+    data class Preset(val preset: LogoPreset) : LogoChoice
+    /** The image the user picked, kept in [GeneratorUiState.logoBitmap]. */
+    data object Custom : LogoChoice
+}
 
 data class GeneratorUiState(
     val qrType: QrType = QrType.TEXT,
@@ -45,6 +56,7 @@ data class GeneratorUiState(
     val barcodeContent: String = "",
     val qrBitmap: Bitmap? = null,
     val logoBitmap: Bitmap? = null,
+    val logoChoice: LogoChoice = LogoChoice.Auto,
     val qrSize: Int = 512,
     val foregroundColor: Int = Color.BLACK,
     val backgroundColor: Int = Color.WHITE,
@@ -174,17 +186,43 @@ class GeneratorViewModel : ViewModel() {
         generateQr()
     }
 
+    private var appContext: Context? = null
+    private val presetBitmaps = mutableMapOf<LogoPreset, Bitmap>()
+
+    /** Needed to draw the ready-made logos. Safe to call on every screen start. */
+    fun attachContext(context: Context) {
+        if (appContext == null) appContext = context.applicationContext
+    }
+
     fun setLogo(context: Context, uri: Uri) {
         viewModelScope.launch {
             val logo = withContext(Dispatchers.IO) { ImageLoader.loadScaled(context, uri, 256) }
-            _uiState.update { it.copy(logoBitmap = logo) }
-            generateQr(skipHistory = true)
+            if (logo != null) {
+                _uiState.update { it.copy(logoBitmap = logo, logoChoice = LogoChoice.Custom) }
+                generateQr(skipHistory = true)
+            }
         }
     }
 
-    fun clearLogo() {
-        _uiState.update { it.copy(logoBitmap = null) }
+    fun selectLogo(choice: LogoChoice) {
+        _uiState.update { it.copy(logoChoice = choice) }
         generateQr(skipHistory = true)
+    }
+
+    private fun presetBitmap(preset: LogoPreset): Bitmap? {
+        val context = appContext ?: return null
+        return presetBitmaps.getOrPut(preset) { preset.render(context) }
+    }
+
+    /** The logo that is actually drawn for the current state. */
+    private fun effectiveLogo(state: GeneratorUiState): Bitmap? {
+        if (state.qrType == QrType.BARCODE) return null
+        return when (val choice = state.logoChoice) {
+            LogoChoice.Auto -> LogoPreset.defaultFor(state.qrType)?.let { presetBitmap(it) }
+            LogoChoice.None -> null
+            is LogoChoice.Preset -> presetBitmap(choice.preset)
+            LogoChoice.Custom -> state.logoBitmap
+        }
     }
 
     fun updateQrSize(size: Int) {
@@ -269,8 +307,7 @@ class GeneratorViewModel : ViewModel() {
                         frameColor = state.frameColor,
                         foregroundColor = state.foregroundColor,
                         backgroundColor = state.backgroundColor,
-                        qrType = state.qrType,
-                        logo = state.logoBitmap
+                        logo = effectiveLogo(state)
                     )
                 }
             }

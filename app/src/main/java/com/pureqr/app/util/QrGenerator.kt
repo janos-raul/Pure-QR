@@ -17,7 +17,6 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.QrFrame
-import com.pureqr.app.model.QrType
 import com.pureqr.app.model.EmailData
 import com.pureqr.app.model.EventData
 import com.pureqr.app.model.LocationData
@@ -33,7 +32,6 @@ object QrGenerator {
         backgroundColor: Int = Color.WHITE,
         frameType: QrFrame = QrFrame.ROUNDED,
         frameColor: Int = Color.BLACK,
-        qrType: QrType = QrType.TEXT,
         logo: Bitmap? = null
     ): Bitmap? {
         if (content.isEmpty()) return null
@@ -46,7 +44,7 @@ object QrGenerator {
                 EncodeHintType.CHARACTER_SET to "UTF-8"
             )
             
-            val needsOverlay = logo != null || qrType == QrType.WIFI || qrType == QrType.CONTACT || qrType == QrType.CRYPTO
+            val needsOverlay = logo != null
             
             if (needsOverlay) {
                 // Use Level H (30% recovery) to compensate for the center overlay and ensure complex data like V-Cards scan correctly
@@ -84,8 +82,6 @@ object QrGenerator {
 
             if (logo != null) {
                 drawLogo(canvas, sizePx.toFloat(), backgroundColor, logo)
-            } else if (needsOverlay) {
-                drawCenterOverlay(canvas, sizePx.toFloat(), foregroundColor, backgroundColor, qrType)
             }
             
             bitmap
@@ -120,73 +116,6 @@ object QrGenerator {
         }
         canvas.drawBitmap(logo, src, target, paint)
         canvas.restoreToCount(layer)
-    }
-
-    private fun drawCenterOverlay(canvas: Canvas, size: Float, color: Int, bgColor: Int, qrType: QrType) {
-        val center = size / 2f
-        val overlaySize = size * 0.18f
-        val halfOverlay = overlaySize / 2f
-        
-        val clearPaint = Paint().apply {
-            this.color = bgColor
-            style = Paint.Style.FILL
-            isAntiAlias = true
-        }
-        val overlayRect = RectF(center - halfOverlay, center - halfOverlay, center + halfOverlay, center + halfOverlay)
-        canvas.drawRoundRect(overlayRect, 12f, 12f, clearPaint)
-
-        val paint = Paint().apply {
-            this.color = color
-            isAntiAlias = true
-            strokeWidth = size * 0.008f
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-        }
-
-        val textPaint = Paint().apply {
-            this.color = color
-            isAntiAlias = true
-            textSize = overlaySize * 0.22f
-            textAlign = Paint.Align.CENTER
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        }
-
-        when (qrType) {
-            QrType.WIFI -> {
-                val iconSize = overlaySize * 0.45f
-                val iconTop = center - halfOverlay + (overlaySize * 0.12f)
-                paint.style = Paint.Style.FILL
-                canvas.drawCircle(center, iconTop + iconSize * 0.85f, size * 0.006f, paint)
-                paint.style = Paint.Style.STROKE
-                val arcRect = RectF()
-                for (i in 1..3) {
-                    val r = (iconSize * 0.28f) * i
-                    val baseY = iconTop + iconSize * 0.85f
-                    arcRect.set(center - r, baseY - r, center + r, baseY + r)
-                    canvas.drawArc(arcRect, -135f, 90f, false, paint)
-                }
-                canvas.drawText("Wi-Fi", center, center + halfOverlay - (overlaySize * 0.12f), textPaint)
-            }
-            QrType.CONTACT -> {
-                val iconSize = overlaySize * 0.45f
-                val iconTop = center - halfOverlay + (overlaySize * 0.15f)
-                paint.style = Paint.Style.STROKE
-                canvas.drawCircle(center, iconTop + iconSize * 0.3f, iconSize * 0.25f, paint)
-                val bodyRect = RectF(center - iconSize * 0.4f, iconTop + iconSize * 0.6f, center + iconSize * 0.4f, iconTop + iconSize * 0.9f)
-                canvas.drawArc(bodyRect, 180f, 180f, false, paint)
-                canvas.drawText("V-Card", center, center + halfOverlay - (overlaySize * 0.12f), textPaint)
-            }
-            QrType.CRYPTO -> {
-                val iconSize = overlaySize * 0.45f
-                val iconTop = center - halfOverlay + (overlaySize * 0.15f)
-                paint.style = Paint.Style.STROKE
-                canvas.drawCircle(center, iconTop + iconSize * 0.4f, iconSize * 0.65f, paint)
-                paint.style = Paint.Style.FILL
-                canvas.drawText("₿", center, iconTop + iconSize * 0.65f, textPaint.apply { textSize = overlaySize * 0.4f })
-                canvas.drawText("Crypto", center, center + halfOverlay - (overlaySize * 0.12f), textPaint.apply { textSize = overlaySize * 0.22f })
-            }
-            else -> {}
-        }
     }
 
     private fun drawBackground(canvas: Canvas, width: Float, height: Float, backgroundColor: Int, frameType: QrFrame) {
