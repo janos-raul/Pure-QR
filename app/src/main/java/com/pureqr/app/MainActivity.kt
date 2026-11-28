@@ -149,7 +149,7 @@ fun PureQRApp(
                         val content = when(result.first) {
                             QrType.WIFI -> QrGenerator.formatWifiContent(result.second as com.pureqr.app.model.WifiData)
                             QrType.CONTACT -> QrGenerator.formatVCardContent(result.second as com.pureqr.app.model.ContactData)
-                            else -> result.second as String
+                            else -> (result.second as? String) ?: barcode.rawValue.orEmpty()
                         }
                         
                         historyViewModel.addToHistory(

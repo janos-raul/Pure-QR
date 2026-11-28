@@ -18,3 +18,29 @@ data class ContactData(
     val address: String = ""
 )
 
+data class EmailData(
+    val to: String = "",
+    val subject: String = "",
+    val body: String = ""
+)
+
+data class SmsData(
+    val number: String = "",
+    val message: String = ""
+)
+
+data class LocationData(
+    val latitude: String = "",
+    val longitude: String = ""
+)
+
+/**
+ * Dates are kept as the text the user types: "yyyy-MM-dd HH:mm", or "yyyy-MM-dd" for an all-day event.
+ */
+data class EventData(
+    val title: String = "",
+    val start: String = "",
+    val end: String = "",
+    val location: String = "",
+    val description: String = ""
+)

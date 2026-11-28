@@ -172,6 +172,11 @@ private fun getIconForType(type: QrType): ImageVector {
         QrType.URL -> Icons.Default.Link
         QrType.WIFI -> Icons.Default.Wifi
         QrType.CONTACT -> Icons.Default.ContactPage
+        QrType.EMAIL -> Icons.Default.Email
+        QrType.SMS -> Icons.Default.Sms
+        QrType.PHONE -> Icons.Default.Phone
+        QrType.LOCATION -> Icons.Default.LocationOn
+        QrType.EVENT -> Icons.Default.Event
         QrType.CRYPTO -> Icons.Default.CurrencyBitcoin
         QrType.BARCODE -> Icons.Default.QrCode
     }

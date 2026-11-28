@@ -7,6 +7,10 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pureqr.app.model.ContactData
+import com.pureqr.app.model.EmailData
+import com.pureqr.app.model.EventData
+import com.pureqr.app.model.LocationData
+import com.pureqr.app.model.SmsData
 import com.pureqr.app.model.HistoryItem
 import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
@@ -30,6 +34,11 @@ data class GeneratorUiState(
     val urlContent: String = "",
     val wifiData: WifiData = WifiData(),
     val contactData: ContactData = ContactData(),
+    val emailData: EmailData = EmailData(),
+    val smsData: SmsData = SmsData(),
+    val phoneContent: String = "",
+    val locationData: LocationData = LocationData(),
+    val eventData: EventData = EventData(),
     val cryptoContent: String = "",
     val barcodeContent: String = "",
     val qrBitmap: Bitmap? = null,
@@ -62,6 +71,11 @@ class GeneratorViewModel : ViewModel() {
                 QrType.URL -> state.copy(qrType = type, urlContent = data as String)
                 QrType.WIFI -> state.copy(qrType = type, wifiData = data as WifiData)
                 QrType.CONTACT -> state.copy(qrType = type, contactData = data as ContactData)
+                QrType.EMAIL -> state.copy(qrType = type, emailData = data as EmailData)
+                QrType.SMS -> state.copy(qrType = type, smsData = data as SmsData)
+                QrType.PHONE -> state.copy(qrType = type, phoneContent = data as String)
+                QrType.LOCATION -> state.copy(qrType = type, locationData = data as LocationData)
+                QrType.EVENT -> state.copy(qrType = type, eventData = data as EventData)
                 QrType.CRYPTO -> state.copy(qrType = type, cryptoContent = data as String)
                 QrType.BARCODE -> state.copy(qrType = type, barcodeContent = data as String)
             }
@@ -120,6 +134,31 @@ class GeneratorViewModel : ViewModel() {
         }
     }
 
+    fun updateEmail(data: EmailData) {
+        _uiState.update { it.copy(emailData = data, scannedUrls = emptyList()) }
+        generateQr()
+    }
+
+    fun updateSms(data: SmsData) {
+        _uiState.update { it.copy(smsData = data, scannedUrls = emptyList()) }
+        generateQr()
+    }
+
+    fun updatePhone(content: String) {
+        _uiState.update { it.copy(phoneContent = content, scannedUrls = emptyList()) }
+        generateQr()
+    }
+
+    fun updateLocation(data: LocationData) {
+        _uiState.update { it.copy(locationData = data, scannedUrls = emptyList()) }
+        generateQr()
+    }
+
+    fun updateEvent(data: EventData) {
+        _uiState.update { it.copy(eventData = data, scannedUrls = emptyList()) }
+        generateQr()
+    }
+
     fun updateCrypto(content: String) {
         val urls = extractUrls(content)
         _uiState.update { it.copy(cryptoContent = content, scannedUrls = urls) }
@@ -165,6 +204,11 @@ class GeneratorViewModel : ViewModel() {
                 QrType.URL -> state.urlContent
                 QrType.WIFI -> QrGenerator.formatWifiContent(state.wifiData)
                 QrType.CONTACT -> QrGenerator.formatVCardContent(state.contactData)
+                QrType.EMAIL -> QrGenerator.formatEmailContent(state.emailData)
+                QrType.SMS -> QrGenerator.formatSmsContent(state.smsData)
+                QrType.PHONE -> QrGenerator.formatPhoneContent(state.phoneContent)
+                QrType.LOCATION -> QrGenerator.formatLocationContent(state.locationData)
+                QrType.EVENT -> QrGenerator.formatEventContent(state.eventData)
                 QrType.CRYPTO -> state.cryptoContent
                 QrType.BARCODE -> state.barcodeContent
             }

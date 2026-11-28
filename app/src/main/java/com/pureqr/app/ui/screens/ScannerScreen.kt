@@ -29,7 +29,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
+import com.pureqr.app.util.BarcodeParser
+import com.pureqr.app.util.QrActions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -606,6 +609,23 @@ fun SecurityAnalysisSection(
             Icon(Icons.Default.Person, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text("Save Contact")
+        }
+    } else {
+        val parsed = remember(rawValue) { BarcodeParser.parseContent(rawValue) }
+        val actionLabel = parsed?.let { QrActions.label(it.first) }
+        if (parsed != null && actionLabel != null) {
+            val context = LocalContext.current
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = { QrActions.launch(context, parsed.first, parsed.second) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(actionLabel)
+            }
         }
     }
 }

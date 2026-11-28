@@ -1,6 +1,7 @@
 package com.pureqr.app.util
 
 import android.graphics.Bitmap
+import android.net.Uri
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
@@ -17,6 +18,10 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
+import com.pureqr.app.model.EmailData
+import com.pureqr.app.model.EventData
+import com.pureqr.app.model.LocationData
+import com.pureqr.app.model.SmsData
 import com.pureqr.app.model.WifiData
 
 object QrGenerator {
@@ -281,4 +286,52 @@ object QrGenerator {
         builder.append("END:VCARD")
         return builder.toString()
     }
+
+    fun formatEmailContent(data: EmailData): String {
+        if (data.to.isBlank()) return ""
+        val query = buildList {
+            if (data.subject.isNotBlank()) add("subject=${Uri.encode(data.subject)}")
+            if (data.body.isNotBlank()) add("body=${Uri.encode(data.body)}")
+        }
+        val suffix = if (query.isEmpty()) "" else "?" + query.joinToString("&")
+        return "mailto:${data.to.trim()}$suffix"
+    }
+
+    fun formatSmsContent(data: SmsData): String {
+        if (data.number.isBlank()) return ""
+        return "SMSTO:${data.number.trim()}:${data.message}"
+    }
+
+    fun formatPhoneContent(number: String): String {
+        if (number.isBlank()) return ""
+        return "tel:${number.trim()}"
+    }
+
+    fun formatLocationContent(data: LocationData): String {
+        val lat = data.latitude.trim().toDoubleOrNull() ?: return ""
+        val lon = data.longitude.trim().toDoubleOrNull() ?: return ""
+        if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return ""
+        return "geo:$lat,$lon"
+    }
+
+    fun formatEventContent(data: EventData): String {
+        if (data.title.isBlank()) return ""
+        val start = EventDates.toIcal(data.start) ?: return ""
+        val end = EventDates.toIcal(data.end)
+        val builder = StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n")
+        builder.append("SUMMARY:${escapeIcal(data.title)}\r\n")
+        builder.append("DTSTART${start.first}:${start.second}\r\n")
+        if (end != null) builder.append("DTEND${end.first}:${end.second}\r\n")
+        if (data.location.isNotBlank()) builder.append("LOCATION:${escapeIcal(data.location)}\r\n")
+        if (data.description.isNotBlank()) builder.append("DESCRIPTION:${escapeIcal(data.description)}\r\n")
+        builder.append("END:VEVENT\r\nEND:VCALENDAR")
+        return builder.toString()
+    }
+
+    private fun escapeIcal(text: String): String = text
+        .replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
 }

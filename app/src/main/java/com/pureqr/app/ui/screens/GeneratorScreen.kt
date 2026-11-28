@@ -50,6 +50,9 @@ import com.pureqr.app.R
 import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
+import com.pureqr.app.util.EventDates
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import com.pureqr.app.util.FileSaver
 import com.pureqr.app.util.PdfExporter
 import com.pureqr.app.viewmodel.GeneratorUiState
@@ -110,14 +113,7 @@ fun GeneratorScreen(
         uiState.qrBitmap?.let { bitmap ->
             val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
             val defaultName = "QR_${type.label}_$timestamp"
-            val title = when(type) {
-                QrType.TEXT -> uiState.textContent
-                QrType.URL -> uiState.urlContent
-                QrType.WIFI -> "Wi-Fi: ${uiState.wifiData.ssid}"
-                QrType.CONTACT -> "Contact: ${uiState.contactData.firstName} ${uiState.contactData.lastName}"
-                QrType.CRYPTO -> "Crypto Address"
-                QrType.BARCODE -> "Barcode: ${uiState.barcodeContent}"
-            }
+            val title = qrTitle(type, uiState)
 
             when (selectedType) {
                 ExportType.PRINT -> {
@@ -235,14 +231,7 @@ fun GeneratorScreen(
     }
 
     if (showNamingDialog && exportType != null) {
-        val defaultNamePrefix = when(type) {
-            QrType.TEXT -> "Text"
-            QrType.URL -> "Link"
-            QrType.WIFI -> "Wi-fi"
-            QrType.CONTACT -> "Contact"
-            QrType.CRYPTO -> "Crypto"
-            QrType.BARCODE -> "Barcode"
-        }
+        val defaultNamePrefix = qrFilePrefix(type)
         
         FileNamingDialog(
             defaultName = defaultNamePrefix,
@@ -264,14 +253,7 @@ fun GeneratorScreen(
                         }
                         ExportType.PDF -> {
                             uiState.qrBitmap?.let { bitmap ->
-                                val title = when(type) {
-                                    QrType.TEXT -> uiState.textContent
-                                    QrType.URL -> uiState.urlContent
-                                    QrType.WIFI -> "Wi-Fi: ${uiState.wifiData.ssid}"
-                                    QrType.CONTACT -> "Contact: ${uiState.contactData.firstName} ${uiState.contactData.lastName}"
-                                    QrType.CRYPTO -> "Crypto Address"
-                                    QrType.BARCODE -> "Barcode: ${uiState.barcodeContent}"
-                                }
+                                val title = qrTitle(type, uiState)
                                 val uri = PdfExporter.generateQrPdf(context, bitmap, title, finalName)
                                 if (uri != null) {
                                     scope.launch {
@@ -808,6 +790,53 @@ fun QrInputFields(
                     shape = RoundedCornerShape(12.dp)
                 )
             }
+            QrType.EMAIL -> {
+                val d = uiState.emailData
+                QrTextField(d.to, { viewModel.updateEmail(d.copy(to = it)) }, "To (email address)", KeyboardType.Email)
+                SpacerPadding(12)
+                QrTextField(d.subject, { viewModel.updateEmail(d.copy(subject = it)) }, "Subject")
+                SpacerPadding(12)
+                QrTextField(d.body, { viewModel.updateEmail(d.copy(body = it)) }, "Message", singleLine = false)
+            }
+            QrType.SMS -> {
+                val d = uiState.smsData
+                QrTextField(d.number, { viewModel.updateSms(d.copy(number = it)) }, "Phone number", KeyboardType.Phone)
+                SpacerPadding(12)
+                QrTextField(d.message, { viewModel.updateSms(d.copy(message = it)) }, "Message", singleLine = false)
+            }
+            QrType.PHONE -> {
+                QrTextField(uiState.phoneContent, { viewModel.updatePhone(it) }, "Phone number", KeyboardType.Phone)
+            }
+            QrType.LOCATION -> {
+                val d = uiState.locationData
+                QrTextField(
+                    d.latitude, { viewModel.updateLocation(d.copy(latitude = it)) }, "Latitude",
+                    KeyboardType.Decimal, error = d.latitude.isNotBlank() && d.latitude.trim().toDoubleOrNull()?.let { v -> v in -90.0..90.0 } != true
+                )
+                SpacerPadding(12)
+                QrTextField(
+                    d.longitude, { viewModel.updateLocation(d.copy(longitude = it)) }, "Longitude",
+                    KeyboardType.Decimal, error = d.longitude.isNotBlank() && d.longitude.trim().toDoubleOrNull()?.let { v -> v in -180.0..180.0 } != true
+                )
+            }
+            QrType.EVENT -> {
+                val d = uiState.eventData
+                QrTextField(d.title, { viewModel.updateEvent(d.copy(title = it)) }, "Title")
+                SpacerPadding(12)
+                QrTextField(
+                    d.start, { viewModel.updateEvent(d.copy(start = it)) }, "Start (2026-12-31 18:30)",
+                    error = !EventDates.isValid(d.start), hint = "Format: yyyy-MM-dd HH:mm, or yyyy-MM-dd for all day"
+                )
+                SpacerPadding(12)
+                QrTextField(
+                    d.end, { viewModel.updateEvent(d.copy(end = it)) }, "End (optional)",
+                    error = !EventDates.isValid(d.end)
+                )
+                SpacerPadding(12)
+                QrTextField(d.location, { viewModel.updateEvent(d.copy(location = it)) }, "Location")
+                SpacerPadding(12)
+                QrTextField(d.description, { viewModel.updateEvent(d.copy(description = it)) }, "Description", singleLine = false)
+            }
             QrType.CRYPTO -> {
                 OutlinedTextField(
                     value = uiState.cryptoContent,
@@ -835,4 +864,55 @@ fun QrInputFields(
             }
         }
     }
+}
+
+@Composable
+private fun QrTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    singleLine: Boolean = true,
+    error: Boolean = false,
+    hint: String? = null
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        singleLine = singleLine,
+        isError = error,
+        supportingText = hint?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType)
+    )
+}
+
+internal fun qrTitle(type: QrType, state: GeneratorUiState): String = when (type) {
+    QrType.TEXT -> state.textContent
+    QrType.URL -> state.urlContent
+    QrType.WIFI -> "Wi-Fi: ${state.wifiData.ssid}"
+    QrType.CONTACT -> "Contact: ${state.contactData.firstName} ${state.contactData.lastName}"
+    QrType.EMAIL -> "Email: ${state.emailData.to}"
+    QrType.SMS -> "SMS: ${state.smsData.number}"
+    QrType.PHONE -> "Phone: ${state.phoneContent}"
+    QrType.LOCATION -> "Location: ${state.locationData.latitude}, ${state.locationData.longitude}"
+    QrType.EVENT -> "Event: ${state.eventData.title}"
+    QrType.CRYPTO -> "Crypto Address"
+    QrType.BARCODE -> "Barcode: ${state.barcodeContent}"
+}
+
+internal fun qrFilePrefix(type: QrType): String = when (type) {
+    QrType.TEXT -> "Text"
+    QrType.URL -> "Link"
+    QrType.WIFI -> "Wi-fi"
+    QrType.CONTACT -> "Contact"
+    QrType.EMAIL -> "Email"
+    QrType.SMS -> "SMS"
+    QrType.PHONE -> "Phone"
+    QrType.LOCATION -> "Location"
+    QrType.EVENT -> "Event"
+    QrType.CRYPTO -> "Crypto"
+    QrType.BARCODE -> "Barcode"
 }

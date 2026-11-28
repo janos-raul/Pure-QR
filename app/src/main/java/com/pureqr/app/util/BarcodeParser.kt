@@ -1,9 +1,14 @@
 package com.pureqr.app.util
 
 import com.google.mlkit.vision.barcode.common.Barcode
+import android.net.Uri
 import com.pureqr.app.model.ContactData
+import com.pureqr.app.model.EmailData
+import com.pureqr.app.model.EventData
 import com.pureqr.app.model.HistoryItem
+import com.pureqr.app.model.LocationData
 import com.pureqr.app.model.QrType
+import com.pureqr.app.model.SmsData
 import com.pureqr.app.model.WifiData
 
 object BarcodeParser {
@@ -77,6 +82,23 @@ object BarcodeParser {
             content.startsWith("BEGIN:VCARD", ignoreCase = true) -> {
                 QrType.CONTACT to parseVCard(content)
             }
+            content.startsWith("mailto:", ignoreCase = true) ||
+            content.startsWith("MATMSG:", ignoreCase = true) -> {
+                QrType.EMAIL to parseEmail(content)
+            }
+            content.startsWith("smsto:", ignoreCase = true) ||
+            content.startsWith("sms:", ignoreCase = true) -> {
+                QrType.SMS to parseSms(content)
+            }
+            content.startsWith("tel:", ignoreCase = true) -> {
+                QrType.PHONE to content.substring(4).trim()
+            }
+            content.startsWith("geo:", ignoreCase = true) -> {
+                parseLocation(content)?.let { QrType.LOCATION to it } ?: (QrType.TEXT to content)
+            }
+            content.contains("BEGIN:VEVENT", ignoreCase = true) -> {
+                QrType.EVENT to parseEvent(content)
+            }
             content.startsWith("http://", ignoreCase = true) ||
             content.startsWith("https://", ignoreCase = true) -> {
                 QrType.URL to content
@@ -135,5 +157,101 @@ object BarcodeParser {
             }
         }
         return ContactData(firstName, lastName, phone, email, "", organization, jobTitle, website, address)
+    }
+
+    fun parseEmail(content: String): EmailData {
+        if (content.startsWith("MATMSG:", ignoreCase = true)) {
+            var to = ""
+            var subject = ""
+            var body = ""
+            for (part in content.substring(7).split(";")) {
+                when {
+                    part.startsWith("TO:", ignoreCase = true) -> to = part.substring(3)
+                    part.startsWith("SUB:", ignoreCase = true) -> subject = part.substring(4)
+                    part.startsWith("BODY:", ignoreCase = true) -> body = part.substring(5)
+                }
+            }
+            return EmailData(to, subject, body)
+        }
+        val rest = content.substring(7)
+        val to = Uri.decode(rest.substringBefore("?"))
+        var subject = ""
+        var body = ""
+        if (rest.contains("?")) {
+            for (pair in rest.substringAfter("?").split("&")) {
+                val key = pair.substringBefore("=").lowercase()
+                val value = Uri.decode(pair.substringAfter("=", ""))
+                when (key) {
+                    "subject" -> subject = value
+                    "body" -> body = value
+                }
+            }
+        }
+        return EmailData(to, subject, body)
+    }
+
+    fun parseSms(content: String): SmsData {
+        if (content.startsWith("smsto:", ignoreCase = true)) {
+            val rest = content.substring(6)
+            return SmsData(rest.substringBefore(":"), rest.substringAfter(":", ""))
+        }
+        // sms:+123456?body=Hello
+        val rest = content.substring(4)
+        val number = Uri.decode(rest.substringBefore("?"))
+        var message = ""
+        if (rest.contains("?")) {
+            for (pair in rest.substringAfter("?").split("&")) {
+                if (pair.substringBefore("=").equals("body", ignoreCase = true)) {
+                    message = Uri.decode(pair.substringAfter("=", ""))
+                }
+            }
+        }
+        return SmsData(number, message)
+    }
+
+    fun parseLocation(content: String): LocationData? {
+        val coords = content.substring(4).substringBefore("?").substringBefore(";").split(",")
+        val lat = coords.getOrNull(0)?.trim()?.toDoubleOrNull() ?: return null
+        val lon = coords.getOrNull(1)?.trim()?.toDoubleOrNull() ?: return null
+        return LocationData(lat.toString(), lon.toString())
+    }
+
+    fun parseEvent(content: String): EventData {
+        // Unfold continuation lines, then read the first VEVENT's properties.
+        val lines = content.replace("\r\n", "\n").replace("\n ", "").split("\n")
+        var title = ""
+        var start = ""
+        var end = ""
+        var location = ""
+        var description = ""
+        for (line in lines) {
+            val key = line.substringBefore(":").substringBefore(";").uppercase()
+            val value = line.substringAfter(":", "")
+            when (key) {
+                "SUMMARY" -> title = unescapeIcal(value)
+                "DTSTART" -> start = EventDates.fromIcal(value)
+                "DTEND" -> end = EventDates.fromIcal(value)
+                "LOCATION" -> location = unescapeIcal(value)
+                "DESCRIPTION" -> description = unescapeIcal(value)
+            }
+        }
+        return EventData(title, start, end, location, description)
+    }
+
+    private fun unescapeIcal(text: String): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            if (c == '\\' && i + 1 < text.length) {
+                val n = text[i + 1]
+                out.append(if (n == 'n' || n == 'N') '\n' else n)
+                i += 2
+            } else {
+                out.append(c)
+                i++
+            }
+        }
+        return out.toString()
     }
 }
