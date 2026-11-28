@@ -359,12 +359,15 @@ fun ScannerScreen(
                         ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(28.dp))
+                                    .padding(16.dp)
                             ) {
                                 // Security Status Badge
                                 Surface(
                                     color = if (isSelectedMalicious) Color.Red.copy(alpha = 0.9f) else Color(0xFF4CAF50).copy(alpha = 0.9f),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(50),
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 ) {
                                     Row(
@@ -393,9 +396,12 @@ fun ScannerScreen(
                                 ) {
                                     Button(
                                         onClick = { selectedTab = 1 },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray),
-                                        shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.weight(1f)
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color.White.copy(alpha = 0.18f),
+                                            contentColor = Color.White
+                                        ),
+                                        shape = RoundedCornerShape(16.dp),
+                                        modifier = Modifier.weight(1f).height(52.dp)
                                     ) {
                                         Icon(Icons.Default.Security, contentDescription = null)
                                         Spacer(Modifier.width(8.dp))
@@ -410,8 +416,8 @@ fun ScannerScreen(
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (isSelectedMalicious) Color(0xFFD32F2F) else Color(0xFF4CAF50)
                                         ),
-                                        shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.weight(1f)
+                                        shape = RoundedCornerShape(16.dp),
+                                        modifier = Modifier.weight(1f).height(52.dp)
                                     ) {
                                         Text(if (isSelectedMalicious) "Use Anyway" else "Use Code")
                                     }
@@ -806,6 +812,25 @@ fun ScannerOverlay(
                 fillType = PathFillType.EvenOdd
             }
             drawPath(path, Color.Black.copy(alpha = 0.5f))
+
+            // Corner brackets for a cleaner viewfinder
+            val bracket = 36.dp.toPx()
+            val stroke = 4.dp.toPx()
+            val r = 24.dp.toPx()
+            val bracketColor = Color.White
+            fun corner(cx: Float, cy: Float, dx: Float, dy: Float) {
+                val p = Path().apply {
+                    moveTo(cx, cy + dy * bracket)
+                    lineTo(cx, cy + dy * r)
+                    quadraticTo(cx, cy, cx + dx * r, cy)
+                    lineTo(cx + dx * bracket, cy)
+                }
+                drawPath(p, bracketColor, style = Stroke(width = stroke, cap = StrokeCap.Round))
+            }
+            corner(left, top, 1f, 1f)
+            corner(left + overlaySize, top, -1f, 1f)
+            corner(left, top + overlaySize, 1f, -1f)
+            corner(left + overlaySize, top + overlaySize, -1f, -1f)
             
             // 2. Draw the scanning line
             val lineY = top + (overlaySize * linePosition)
