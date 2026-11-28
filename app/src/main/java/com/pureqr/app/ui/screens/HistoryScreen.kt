@@ -9,8 +9,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
+//import androidx.compose.material.icons.filled.MoreVert
+//import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,9 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pureqr.app.model.HistoryItem
-import com.pureqr.app.model.QrType
+//import com.pureqr.app.model.QrType
 import com.pureqr.app.util.FileSaver
 import com.pureqr.app.viewmodel.HistoryViewModel
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -37,6 +38,8 @@ fun HistoryScreen(
     val historyItems by viewModel.historyItems.collectAsState()
     val context = LocalContext.current
     var showExportDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -58,7 +61,8 @@ fun HistoryScreen(
                     }
                 }
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         if (historyItems.isEmpty()) {
             Box(
@@ -107,21 +111,36 @@ fun HistoryScreen(
             title = { Text("Export History") },
             text = { Text("Choose format to export your bulk history. This is completely offline.") },
             confirmButton = {
-                TextButton(onClick = {
-                    val csv = viewModel.exportHistoryToCsv(historyItems)
-                    FileSaver.shareText(context, csv, "pure_qr_history.csv", "text/csv")
-                    showExportDialog = false
-                }) {
-                    Text("CSV")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = {
+                        val json = viewModel.exportHistoryToJson(historyItems)
+                        val uri = FileSaver.saveTextFile(context, json, "pure_qr_history.json", "application/json")
+                        showExportDialog = false
+                        if (uri != null) {
+                            scope.launch {
+                                snackbarHostState.showSnackbar("Saved to Downloads/Pure-QR")
+                            }
+                        }
+                    }) {
+                        Text("JSON")
+                    }
+                    Button(onClick = {
+                        val csv = viewModel.exportHistoryToCsv(historyItems)
+                        val uri = FileSaver.saveTextFile(context, csv, "pure_qr_history.csv", "text/csv")
+                        showExportDialog = false
+                        if (uri != null) {
+                            scope.launch {
+                                snackbarHostState.showSnackbar("Saved to Downloads/Pure-QR")
+                            }
+                        }
+                    }) {
+                        Text("CSV")
+                    }
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    val json = viewModel.exportHistoryToJson(historyItems)
-                    FileSaver.shareText(context, json, "pure_qr_history.json", "application/json")
-                    showExportDialog = false
-                }) {
-                    Text("JSON")
+                TextButton(onClick = { showExportDialog = false }) {
+                    Text("Cancel")
                 }
             }
         )
@@ -142,8 +161,10 @@ fun HistoryItemCard(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        )
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

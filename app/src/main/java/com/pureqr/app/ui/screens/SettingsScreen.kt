@@ -1,7 +1,7 @@
 package com.pureqr.app.ui.screens
 
 //import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+//import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,12 +19,14 @@ import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 //import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,11 +42,13 @@ import com.pureqr.app.viewmodel.ThemeMode
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onClearHistory: () -> Unit
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
     var showInspectorInfo by remember { mutableStateOf(false) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -80,6 +84,17 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            SettingsSection(title = "History")
+            SettingsItem(
+                icon = Icons.Default.Delete,
+                title = "Clear All History",
+                subtitle = "Permanently remove all scanned and generated codes from this device.",
+                onClick = { showClearHistoryDialog = true },
+                isDestructive = true
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             SettingsSection(title = "Privacy & Security")
             SettingsItem(
                 icon = Icons.Default.Shield,
@@ -101,10 +116,12 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             SettingsSection(title = "About")
+            val uriHandler = LocalUriHandler.current
             SettingsItem(
                 icon = Icons.Default.Info,
                 title = "${stringResource(R.string.app_name)} v1.4",
-                subtitle = "Privacy-first QR tools with offline branding and security analysis."
+                subtitle = "Privacy-first QR tools with offline branding and security analysis.",
+                onClick = { uriHandler.openUri("https://pure-qr.eu") }
             )
         }
     }
@@ -139,6 +156,30 @@ fun SettingsScreen(
 
     if (showInspectorInfo) {
         InspectorInfoDialog(onDismiss = { showInspectorInfo = false })
+    }
+
+    if (showClearHistoryDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearHistoryDialog = false },
+            title = { Text("Clear All History?") },
+            text = { Text("This action cannot be undone. All your scanned and generated QR codes will be permanently deleted.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onClearHistory()
+                        showClearHistoryDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Delete Everything")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearHistoryDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
@@ -316,7 +357,8 @@ fun SettingsItem(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    isDestructive: Boolean = false
 ) {
     val isClickable = onClick != null
     
@@ -324,7 +366,10 @@ fun SettingsItem(
         onClick = { onClick?.invoke() },
         enabled = isClickable,
         shape = RoundedCornerShape(16.dp),
-        color = if (isClickable) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f) else Color.Transparent,
+        color = if (isClickable) {
+            if (isDestructive) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.1f)
+            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)
+        } else Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
@@ -336,7 +381,10 @@ fun SettingsItem(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isClickable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                tint = if (isClickable) {
+                    if (isDestructive) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.primary
+                } else MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
@@ -345,7 +393,10 @@ fun SettingsItem(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isClickable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    color = if (isClickable) {
+                        if (isDestructive) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary
+                    } else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = subtitle,

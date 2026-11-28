@@ -56,6 +56,7 @@
 # Project Models - Keep for JSON serialization and persistence
 -keep class com.pureqr.app.model.** { *; }
 -keepclassmembers enum com.pureqr.app.model.** { *; }
+-keepclassmembers enum com.pureqr.app.viewmodel.** { *; }
 
 # AndroidX Navigation
 -keepclassmembers class * extends androidx.navigation.Navigator {

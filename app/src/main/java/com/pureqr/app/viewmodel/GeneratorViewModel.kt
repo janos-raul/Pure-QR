@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.HistoryItem
-import com.pureqr.app.model.QrColor
+//import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
 import com.pureqr.app.model.WifiData

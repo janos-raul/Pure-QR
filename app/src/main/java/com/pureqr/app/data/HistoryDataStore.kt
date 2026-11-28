@@ -17,17 +17,17 @@ private val Context.historyDataStore: DataStore<Preferences> by preferencesDataS
 
 class HistoryDataStore(private val context: Context) {
 
-    private val HISTORY_KEY = stringPreferencesKey("qr_history")
+    private val historykey = stringPreferencesKey("qr_history")
 
     val historyFlow: Flow<List<HistoryItem>> = context.historyDataStore.data
         .map { preferences ->
-            val historyJson = preferences[HISTORY_KEY] ?: "[]"
+            val historyJson = preferences[historykey] ?: "[]"
             parseHistoryJson(historyJson)
         }
 
     suspend fun addHistoryItem(item: HistoryItem) {
         context.historyDataStore.edit { preferences ->
-            val currentHistoryJson = preferences[HISTORY_KEY] ?: "[]"
+            val currentHistoryJson = preferences[historykey] ?: "[]"
             val currentHistory = parseHistoryJson(currentHistoryJson).toMutableList()
             
             // Check for duplicates (same content and type)
@@ -40,22 +40,22 @@ class HistoryDataStore(private val context: Context) {
             
             // Limit history to 100 items
             val limitedHistory = currentHistory.take(100)
-            preferences[HISTORY_KEY] = serializeHistory(limitedHistory)
+            preferences[historykey] = serializeHistory(limitedHistory)
         }
     }
 
     suspend fun deleteHistoryItem(id: String) {
         context.historyDataStore.edit { preferences ->
-            val currentHistoryJson = preferences[HISTORY_KEY] ?: "[]"
+            val currentHistoryJson = preferences[historykey] ?: "[]"
             val currentHistory = parseHistoryJson(currentHistoryJson).toMutableList()
             currentHistory.removeAll { it.id == id }
-            preferences[HISTORY_KEY] = serializeHistory(currentHistory)
+            preferences[historykey] = serializeHistory(currentHistory)
         }
     }
 
     suspend fun clearHistory() {
         context.historyDataStore.edit { preferences ->
-            preferences[HISTORY_KEY] = "[]"
+            preferences[historykey] = "[]"
         }
     }
 

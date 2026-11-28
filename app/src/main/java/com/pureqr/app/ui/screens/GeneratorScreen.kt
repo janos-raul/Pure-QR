@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -29,22 +31,35 @@ import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.CropOriginal
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.OpenInBrowser
+//import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+//import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+//import androidx.compose.ui.text.input.KeyboardType
+//import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+//import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+//import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.content.ContextCompat
 import com.pureqr.app.R
 import com.pureqr.app.model.QrColor
@@ -58,6 +73,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.BorderStroke
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,9 +179,12 @@ fun GeneratorScreen(
                 SpacerPadding(24)
                 QrCustomizationSection(
                     uiState = uiState,
-                    viewModel = viewModel
+                    onFrameTypeChanged = { viewModel.updateFrameType(it) },
+                    onFrameColorChanged = { viewModel.updateFrameColor(it) },
+                    onForegroundColorChanged = { viewModel.updateForegroundColor(it) },
+                    onBackgroundColorChanged = { viewModel.updateBackgroundColor(it) }
                 )
-                
+
                 if (uiState.scannedUrls.isNotEmpty()) {
                     SpacerPadding(24)
                     ScannedUrlsSection(
@@ -209,7 +228,9 @@ fun GeneratorScreen(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
-                    Box(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    Box(modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())) {
                         inputSection(Modifier)
                     }
                     previewSection(Modifier.weight(1f))
@@ -300,13 +321,151 @@ enum class ExportType {
 }
 
 @Composable
+private fun SpacerPadding(size: Int) {
+    Spacer(modifier = Modifier.height(size.dp))
+}
+
+@Composable
+fun QrActionButtons(
+    uiState: GeneratorUiState,
+    onExport: (ExportType) -> Unit
+) {
+    // FIX: Removed manual .shadow() which causes clipping/artifacts on some devices
+    // Used ButtonDefaults.elevatedButtonElevation for a smoother M3 look
+    val buttonElevation = ButtonDefaults.elevatedButtonElevation(
+        defaultElevation = 2.dp,
+        pressedElevation = 4.dp,
+        disabledElevation = 0.dp
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ElevatedButton(
+                onClick = { onExport(ExportType.SAVE_PNG) },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                enabled = uiState.qrBitmap != null,
+                elevation = buttonElevation,
+                colors = ButtonDefaults.elevatedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            ) {
+                Icon(Icons.Default.Save, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.save_png))
+            }
+
+            ElevatedButton(
+                onClick = { onExport(ExportType.SHARE) },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                enabled = uiState.qrBitmap != null,
+                elevation = buttonElevation,
+                colors = ButtonDefaults.elevatedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.share))
+            }
+        }
+
+        ElevatedButton(
+            onClick = { onExport(ExportType.PDF) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            enabled = uiState.qrBitmap != null,
+            elevation = buttonElevation,
+            colors = ButtonDefaults.elevatedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.primary
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Icon(Icons.Default.PictureAsPdf, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.export_pdf))
+        }
+
+        ElevatedButton(
+            onClick = { onExport(ExportType.PRINT) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            enabled = uiState.qrBitmap != null,
+            elevation = buttonElevation,
+            colors = ButtonDefaults.elevatedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.primary
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Icon(Icons.Default.Print, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Print QR Code")
+        }
+    }
+}
+
+@Composable
+fun QrPreviewCard(bitmap: Bitmap?, type: QrType) {
+    val isBarcode = type == QrType.BARCODE
+
+    Box(
+        modifier = Modifier
+            .padding(8.dp)
+            .shadow(1.dp, RoundedCornerShape(24.dp)) // Subtle card shadow
+            .background(Color.White, RoundedCornerShape(24.dp))
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        val targetModifier = if (isBarcode) {
+            Modifier
+                .fillMaxWidth()
+                .height(280.dp)
+        } else {
+            Modifier.size(280.dp)
+        }
+
+        Box(
+            modifier = targetModifier,
+            contentAlignment = Alignment.Center
+        ) {
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = stringResource(R.string.qr_preview),
+                    modifier = Modifier.fillMaxSize(),
+                    filterQuality = FilterQuality.None // Keep QR edges sharp
+                )
+            } else {
+                Text(
+                    stringResource(R.string.start_typing),
+                    color = Color.LightGray,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun FileNamingDialog(
     defaultName: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
     var fileName by remember { mutableStateOf("") }
-    
+    val illegalChars = remember { listOf('/', '\\', ':', '*', '?', '"', '<', '>', '|') }
+    val isInvalid = fileName.any { it in illegalChars }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Export File") },
@@ -319,19 +478,37 @@ fun FileNamingDialog(
                 )
                 OutlinedTextField(
                     value = fileName,
-                    onValueChange = { fileName = it },
-                    placeholder = { Text("[filename]") },
+                    onValueChange = { if (it.length <= 50) fileName = it },
+                    placeholder = { Text("...") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true,
-                    prefix = { Text("QR_${defaultName}_") }
+                    prefix = { Text("QR_${defaultName}_") },
+                    isError = isInvalid,
+                    supportingText = {
+                        if (isInvalid) {
+                            Text("Contains invalid characters", color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    // KEYBOARD HANDLING
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (!isInvalid) onConfirm(fileName.ifBlank {
+                                SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                            })
+                        }
+                    )
                 )
             }
         },
         confirmButton = {
-            Button(
-                onClick = { onConfirm(fileName.ifBlank { "Unamed" }) },
-                shape = RoundedCornerShape(12.dp)
+            TextButton(
+                onClick = { onConfirm(fileName.ifBlank {
+                    SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                })
+                          },
+                enabled = !isInvalid
             ) {
                 Text("Export")
             }
@@ -345,117 +522,6 @@ fun FileNamingDialog(
 }
 
 @Composable
-private fun SpacerPadding(size: Int) {
-    Spacer(modifier = Modifier.height(size.dp))
-}
-
-@Composable
-fun QrActionButtons(
-    uiState: GeneratorUiState,
-    onExport: (ExportType) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Button(
-                onClick = { onExport(ExportType.SAVE_PNG) },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
-                enabled = uiState.qrBitmap != null
-            ) {
-                Icon(Icons.Default.Save, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.save_png))
-            }
-
-            OutlinedButton(
-                onClick = { onExport(ExportType.SHARE) },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
-                enabled = uiState.qrBitmap != null
-            ) {
-                Icon(Icons.Default.Share, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.share))
-            }
-        }
-
-        Button(
-            onClick = { onExport(ExportType.PDF) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-            enabled = uiState.qrBitmap != null
-        ) {
-            Icon(Icons.Default.PictureAsPdf, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.export_pdf))
-        }
-
-        OutlinedButton(
-            onClick = { onExport(ExportType.PRINT) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            enabled = uiState.qrBitmap != null
-        ) {
-            Icon(Icons.Default.Print, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Print QR Code")
-        }
-    }
-}
-
-@Composable
-fun QrPreviewCard(bitmap: Bitmap?, type: QrType) {
-    val isBarcode = type == QrType.BARCODE
-    
-    Box(
-        modifier = Modifier
-            .padding(8.dp)
-            .background(Color.White, RoundedCornerShape(24.dp))
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        val targetModifier = if (isBarcode) {
-            Modifier.fillMaxWidth().height(280.dp)
-        } else {
-            Modifier.size(280.dp)
-        }
-
-        Box(
-            modifier = targetModifier,
-            contentAlignment = Alignment.Center
-        ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = stringResource(R.string.qr_preview),
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Card(
-                    modifier = Modifier.fillMaxSize(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(R.string.start_typing),
-                            color = Color.Gray,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 fun ScannedUrlsSection(
     urls: List<String>,
     onUrlClick: (String) -> Unit
@@ -464,59 +530,45 @@ fun ScannedUrlsSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
         )
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 8.dp)
-            ) {
-                Icon(
-                    Icons.Default.OpenInBrowser,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Link, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    text = if (urls.size > 1) "Links Found" else "Link Found",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Text("Links detected", style = MaterialTheme.typography.titleSmall)
             }
-            
+            Spacer(Modifier.height(8.dp))
             urls.forEach { url ->
-                Surface(
-                    onClick = { onUrlClick(url) },
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color.Transparent,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = url,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
+                Text(
+                    text = url,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onUrlClick(url) }
+                        .padding(vertical = 4.dp)
+                )
             }
         }
     }
 }
-
 @Composable
 fun QrCustomizationSection(
     uiState: GeneratorUiState,
-    viewModel: GeneratorViewModel
+    onFrameTypeChanged: (QrFrame) -> Unit,
+    onFrameColorChanged: (Int) -> Unit,
+    onForegroundColorChanged: (Int) -> Unit,
+    onBackgroundColorChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    
+    // 1. Use rememberSaveable to survive configuration changes
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -526,27 +578,33 @@ fun QrCustomizationSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded }
+                    .clickable(
+                        // 2. Add accessibility labels
+                        onClickLabel = stringResource(if (expanded) R.string.show_less else R.string.show_more)
+                    ) { expanded = !expanded }
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Icon(
-                        Icons.Default.ColorLens,
+                        imageVector = Icons.Default.ColorLens,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Customize Colors & Styles",
+                        text = stringResource(R.string.customize_colors_styles),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Icon(
-                    if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Show less" else "Show more"
+                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null // Handled by Row's clickable label
                 )
             }
 
@@ -561,27 +619,27 @@ fun QrCustomizationSection(
                 ) {
                     FrameSelection(
                         selectedFrame = uiState.frameType,
-                        onFrameSelected = { viewModel.updateFrameType(it) }
+                        onFrameSelected = onFrameTypeChanged
                     )
 
                     if (uiState.frameType != QrFrame.NONE) {
                         ColorSelection(
-                            title = "Frame Color",
+                            title = stringResource(R.string.frame_color),
                             selectedColor = uiState.frameColor,
-                            onColorSelected = { viewModel.updateFrameColor(it) }
+                            onColorSelected = onFrameColorChanged
                         )
                     }
 
                     ColorSelection(
-                        title = "Foreground Color",
+                        title = stringResource(R.string.foreground_color),
                         selectedColor = uiState.foregroundColor,
-                        onColorSelected = { viewModel.updateForegroundColor(it) }
+                        onColorSelected = onForegroundColorChanged
                     )
 
                     ColorSelection(
-                        title = "Background Color",
+                        title = stringResource(R.string.background_color),
                         selectedColor = uiState.backgroundColor,
-                        onColorSelected = { viewModel.updateBackgroundColor(it) },
+                        onColorSelected = onBackgroundColorChanged,
                         isBackground = true
                     )
                 }
@@ -589,21 +647,21 @@ fun QrCustomizationSection(
         }
     }
 }
-
 @Composable
 fun ColorSelection(
     title: String,
     selectedColor: Int,
     onColorSelected: (Int) -> Unit,
-    isBackground: Boolean = false
+    modifier: Modifier = Modifier,
+    isBackground: Boolean = false // Could be used to filter palette if needed
 ) {
-    Column {
+    Column(modifier = modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(bottom = 8.dp)
         ) {
             Icon(
-                Icons.Default.ColorLens,
+                imageVector = Icons.Default.ColorLens,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -616,36 +674,44 @@ fun ColorSelection(
         }
 
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
         ) {
-            items(QrColor.entries.toTypedArray()) { qrColor ->
+            // 1. Use entries directly (List) and add a key for performance
+            items(
+                items = QrColor.entries,
+                key = { it.name }
+            ) { qrColor ->
                 val isSelected = selectedColor == qrColor.color
-                
+
+                // 2. Use Box with semantics for better accessibility
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(40.dp) // Larger touch target
                         .background(Color(qrColor.color), CircleShape)
                         .border(
                             width = if (isSelected) 3.dp else 1.dp,
                             color = if (isSelected) {
                                 MaterialTheme.colorScheme.primary
                             } else {
-                                Color.LightGray.copy(alpha = 0.5f)
+                                // 3. Use theme-aware colors
+                                MaterialTheme.colorScheme.outlineVariant
                             },
                             shape = CircleShape
                         )
-                        .clickable { onColorSelected(qrColor.color) },
+                        .clickable(
+                            onClickLabel = "Select ${qrColor.label} color"
+                        ) { onColorSelected(qrColor.color) },
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(
-                                    if (qrColor.color == android.graphics.Color.WHITE) Color.Black else Color.White,
-                                    CircleShape
-                                )
+                        // 4. Use a Checkmark icon for better visual feedback
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null, // Handled by parent clickable label
+                            modifier = Modifier.size(20.dp),
+                            tint = if (qrColor.color == android.graphics.Color.WHITE)
+                                Color.Black else Color.White
                         )
                     }
                 }
@@ -653,7 +719,6 @@ fun ColorSelection(
         }
     }
 }
-
 @Composable
 fun FrameSelection(
     selectedFrame: QrFrame,
@@ -681,7 +746,7 @@ fun FrameSelection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 4.dp)
         ) {
-            items(QrFrame.entries.toTypedArray()) { frame ->
+            items(QrFrame.entries) { frame ->
                 val isSelected = selectedFrame == frame
                 
                 FilterChip(
@@ -742,10 +807,13 @@ fun QrInputFields(
                 )
             }
             QrType.CONTACT -> {
-                Button(
+                OutlinedButton(
                     onClick = onImportContact,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(elevation = 2.dp, shape = RoundedCornerShape(12.dp)),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Icon(Icons.Default.ContactPage, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))

@@ -77,7 +77,7 @@ object FileSaver {
         }
         context.startActivity(Intent.createChooser(intent, "Share File"))
     }
-
+/*
     fun shareText(context: Context, text: String, fileName: String, mimeType: String) {
         val cachePath = File(context.cacheDir, "exports")
         cachePath.mkdirs()
@@ -97,5 +97,45 @@ object FileSaver {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(intent, "Share $fileName"))
+    }
+*/
+    fun saveTextFile(context: Context, text: String, fileName: String, mimeType: String): Uri? {
+        val resolver = context.contentResolver
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val contentValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Pure-QR")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues) ?: return null
+
+            return try {
+                resolver.openOutputStream(uri)?.use { 
+                    it.write(text.toByteArray())
+                }
+                contentValues.clear()
+                contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                resolver.update(uri, contentValues, null, null)
+                uri
+            } catch (e: Exception) {
+                e.printStackTrace()
+                resolver.delete(uri, null, null)
+                null
+            }
+        } else {
+            val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Pure-QR")
+            if (!directory.exists()) directory.mkdirs()
+            val file = File(directory, fileName)
+            return try {
+                file.writeText(text)
+                Uri.fromFile(file)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+        }
     }
 }
