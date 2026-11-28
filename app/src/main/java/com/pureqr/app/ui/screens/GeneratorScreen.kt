@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -15,6 +16,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.Crossfade
+import androidx.core.graphics.ColorUtils
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -587,6 +592,14 @@ fun QrCustomizationSection(
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 when (tabs[selectedTab]) {
                     "Colors" -> {
+                        ColorPresets(
+                            foreground = uiState.foregroundColor,
+                            background = uiState.backgroundColor,
+                            onPreset = { fg, bg ->
+                                viewModel.updateForegroundColor(fg)
+                                viewModel.updateBackgroundColor(bg)
+                            }
+                        )
                         ColorSelection(
                             title = "Foreground Color",
                             selectedColor = uiState.foregroundColor,
@@ -660,68 +673,284 @@ private fun LogoSelection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColorSelection(
     title: String,
     selectedColor: Int,
     onColorSelected: (Int) -> Unit,
-    isBackground: Boolean = false
+    @Suppress("UNUSED_PARAMETER") isBackground: Boolean = false
 ) {
+    var showPicker by remember { mutableStateOf(false) }
+    val isCustom = QrColor.entries.none { it.color == selectedColor }
+
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(bottom = 10.dp)
         ) {
-            Icon(
-                Icons.Default.ColorLens,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.width(8.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = "#%06X".format(selectedColor and 0xFFFFFF),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(QrColor.entries.toTypedArray()) { qrColor ->
-                val isSelected = selectedColor == qrColor.color
-                
-                Box(
+            QrColor.entries.forEach { qrColor ->
+                Swatch(
+                    color = qrColor.color,
+                    selected = selectedColor == qrColor.color,
+                    description = qrColor.label,
+                    onClick = { onColorSelected(qrColor.color) }
+                )
+            }
+            if (isCustom) {
+                Swatch(
+                    color = selectedColor,
+                    selected = true,
+                    description = "Custom color",
+                    onClick = { showPicker = true }
+                )
+            }
+            // "+" opens the custom color picker
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .clip(CircleShape)
+                    .clickable { showPicker = true },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = "Pick a custom color",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+
+    if (showPicker) {
+        ColorPickerDialog(
+            initial = selectedColor,
+            onDismiss = { showPicker = false },
+            onConfirm = {
+                onColorSelected(it)
+                showPicker = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun Swatch(color: Int, selected: Boolean, description: String, onClick: () -> Unit) {
+    val onSwatch = if (ColorUtils.calculateLuminance(color) > 0.5) Color.Black else Color.White
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .background(Color(color), CircleShape)
+            .border(
+                width = if (selected) 3.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outlineVariant,
+                shape = CircleShape
+            )
+            .clip(CircleShape)
+            .clickable(onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            Icon(
+                Icons.Default.Check,
+                contentDescription = "$description selected",
+                tint = onSwatch,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+private val colorPresets = listOf(
+    "Classic" to (android.graphics.Color.BLACK to android.graphics.Color.WHITE),
+    "Ocean" to (android.graphics.Color.parseColor("#1A237E") to android.graphics.Color.parseColor("#E3F2FD")),
+    "Forest" to (android.graphics.Color.parseColor("#1B5E20") to android.graphics.Color.parseColor("#E8F5E9")),
+    "Ember" to (android.graphics.Color.parseColor("#B71C1C") to android.graphics.Color.parseColor("#FFF8E1")),
+    "Slate" to (android.graphics.Color.parseColor("#212121") to android.graphics.Color.parseColor("#F5F5F5")),
+    "Sunset" to (android.graphics.Color.parseColor("#E65100") to android.graphics.Color.WHITE)
+)
+
+/** One-tap foreground/background pairs, plus a swap and a scan-safety hint. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColorPresets(
+    foreground: Int,
+    background: Int,
+    onPreset: (Int, Int) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Presets", style = MaterialTheme.typography.titleSmall)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            colorPresets.forEach { (name, pair) ->
+                val selected = pair.first == foreground && pair.second == background
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .size(36.dp)
-                        .background(Color(qrColor.color), CircleShape)
-                        .border(
-                            width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                Color.LightGray.copy(alpha = 0.5f)
-                            },
-                            shape = CircleShape
-                        )
-                        .clickable { onColorSelected(qrColor.color) },
-                    contentAlignment = Alignment.Center
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(onClickLabel = "Use $name colors") { onPreset(pair.first, pair.second) }
+                        .padding(3.dp)
                 ) {
-                    if (isSelected) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(Color(pair.second), RoundedCornerShape(12.dp))
+                            .border(
+                                width = if (selected) 3.dp else 1.dp,
+                                color = if (selected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant,
+                                shape = RoundedCornerShape(12.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Box(
                             modifier = Modifier
-                                .size(8.dp)
-                                .background(
-                                    if (qrColor.color == android.graphics.Color.WHITE) Color.Black else Color.White,
-                                    CircleShape
-                                )
+                                .size(18.dp)
+                                .background(Color(pair.first), RoundedCornerShape(5.dp))
                         )
                     }
+                    Spacer(Modifier.height(4.dp))
+                    Text(name, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+
+        val contrast = ColorUtils.calculateContrast(foreground, background)
+        val inverted = ColorUtils.calculateLuminance(foreground) > ColorUtils.calculateLuminance(background)
+        val warning = when {
+            contrast < 3.0 -> "Low contrast: this code may be hard to scan."
+            inverted -> "Light-on-dark codes are not read by every scanner app."
+            else -> null
+        }
+        if (warning != null) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.errorContainer
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        warning,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun GradientTrack(brush: Brush) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(16.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(brush)
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ColorPickerDialog(initial: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+    val start = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(initial, it) } }
+    val hue = rememberSliderState(start[0], 0, 0f..360f)
+    val sat = rememberSliderState(start[1], 0, 0f..1f)
+    val bright = rememberSliderState(start[2], 0, 0f..1f)
+
+    val color = android.graphics.Color.HSVToColor(floatArrayOf(hue.value, sat.value, bright.value))
+    val current = Triple(hue.value, sat.value, bright.value)
+
+    // Text the user typed, kept only while the sliders have not moved since
+    var typed by remember { mutableStateOf<Pair<String, Triple<Float, Float, Float>>?>(null) }
+    val hexShown = typed?.takeIf { it.second == current }?.first ?: "%06X".format(color and 0xFFFFFF)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Custom color") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .background(Color(color), RoundedCornerShape(16.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                )
+                val fullHue = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue.value, 1f, 1f)))
+                val hueColors = remember {
+                    (0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) }
+                }
+                Text("Hue", style = MaterialTheme.typography.labelMedium)
+                Slider(
+                    state = hue,
+                    onValueChange = { hue.value = it },
+                    track = { GradientTrack(Brush.horizontalGradient(hueColors)) }
+                )
+                Text("Saturation", style = MaterialTheme.typography.labelMedium)
+                Slider(
+                    state = sat,
+                    onValueChange = { sat.value = it },
+                    track = { GradientTrack(Brush.horizontalGradient(listOf(Color.White, fullHue))) }
+                )
+                Text("Brightness", style = MaterialTheme.typography.labelMedium)
+                Slider(
+                    state = bright,
+                    onValueChange = { bright.value = it },
+                    track = { GradientTrack(Brush.horizontalGradient(listOf(Color.Black, fullHue))) }
+                )
+                OutlinedTextField(
+                    value = hexShown,
+                    onValueChange = { input ->
+                        val cleaned = input.uppercase().filter { it in "0123456789ABCDEF" }.take(6)
+                        if (cleaned.length == 6) {
+                            val hsv = FloatArray(3)
+                            android.graphics.Color.colorToHSV(android.graphics.Color.parseColor("#$cleaned"), hsv)
+                            hue.value = hsv[0]; sat.value = hsv[1]; bright.value = hsv[2]
+                        }
+                        typed = cleaned to Triple(hue.value, sat.value, bright.value)
+                    },
+                    label = { Text("Hex") },
+                    prefix = { Text("#") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onConfirm(color) }) { Text("Use color") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
 }
 
 @Composable

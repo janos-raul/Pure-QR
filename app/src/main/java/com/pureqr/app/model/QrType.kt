@@ -11,5 +11,5 @@ enum class QrType(val label: String) {
     LOCATION("Location"),
     EVENT("Calendar Event"),
     CRYPTO("Crypto Address"),
-    BARCODE("Barcode (Code 128)")
+    BARCODE("Barcode")
 }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -78,7 +78,13 @@ fun HomeScreen(
                         modifier = Modifier.padding(start = 4.dp, top = 12.dp)
                     )
                 }
-                items(group.types) { type ->
+                itemsIndexed(
+                    group.types,
+                    // An odd last tile takes the full row instead of leaving a gap
+                    span = { index, _ ->
+                        GridItemSpan(if (index == group.types.lastIndex && group.types.size % 2 == 1) 2 else 1)
+                    }
+                ) { _, type ->
                     QrTypeCard(type = type, onClick = { onTypeSelected(type) })
                 }
             }
