@@ -17,6 +17,10 @@ private val Context.historyDataStore: DataStore<Preferences> by preferencesDataS
 
 class HistoryDataStore(private val context: Context) {
 
+    private companion object {
+        const val MAX_HISTORY = 100
+    }
+
     private val HISTORY_KEY = stringPreferencesKey("qr_history")
 
     val historyFlow: Flow<List<HistoryItem>> = context.historyDataStore.data
@@ -32,14 +36,21 @@ class HistoryDataStore(private val context: Context) {
             
             // Check for duplicates (same content and type)
             val existingIndex = currentHistory.indexOfFirst { it.content == item.content && it.type == item.type }
+            var newItem = item
             if (existingIndex != -1) {
+                // Keep the star when the same code is saved again
+                newItem = item.copy(isFavorite = currentHistory[existingIndex].isFavorite)
                 currentHistory.removeAt(existingIndex)
             }
             
-            currentHistory.add(0, item) // Add to the top
+            currentHistory.add(0, newItem) // Add to the top
             
-            // Limit history to 100 items
-            val limitedHistory = currentHistory.take(100)
+            // Limit history to 100 items; favorites are never dropped
+            val favorites = currentHistory.count { it.isFavorite }
+            var room = (MAX_HISTORY - favorites).coerceAtLeast(0)
+            val limitedHistory = currentHistory.filter { item ->
+                item.isFavorite || (room > 0).also { if (it) room-- }
+            }
             preferences[HISTORY_KEY] = serializeHistory(limitedHistory)
         }
     }
@@ -53,9 +64,20 @@ class HistoryDataStore(private val context: Context) {
         }
     }
 
+    suspend fun toggleFavorite(id: String) {
+        context.historyDataStore.edit { preferences ->
+            val current = parseHistoryJson(preferences[HISTORY_KEY] ?: "[]")
+            preferences[HISTORY_KEY] = serializeHistory(
+                current.map { if (it.id == id) it.copy(isFavorite = !it.isFavorite) else it }
+            )
+        }
+    }
+
+    /** Clears everything except favorites. */
     suspend fun clearHistory() {
         context.historyDataStore.edit { preferences ->
-            preferences[HISTORY_KEY] = "[]"
+            val current = parseHistoryJson(preferences[HISTORY_KEY] ?: "[]")
+            preferences[HISTORY_KEY] = serializeHistory(current.filter { it.isFavorite })
         }
     }
 
@@ -71,7 +93,8 @@ class HistoryDataStore(private val context: Context) {
                         content = obj.getString("content"),
                         type = QrType.valueOf(obj.getString("type")),
                         timestamp = obj.getLong("timestamp"),
-                        isGenerated = obj.optBoolean("isGenerated", true)
+                        isGenerated = obj.optBoolean("isGenerated", true),
+                        isFavorite = obj.optBoolean("isFavorite", false)
                     )
                 )
             }
@@ -90,6 +113,7 @@ class HistoryDataStore(private val context: Context) {
             obj.put("type", item.type.name)
             obj.put("timestamp", item.timestamp)
             obj.put("isGenerated", item.isGenerated)
+            obj.put("isFavorite", item.isFavorite)
             jsonArray.put(obj)
         }
         return jsonArray.toString()

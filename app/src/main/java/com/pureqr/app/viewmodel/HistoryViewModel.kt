@@ -33,6 +33,12 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun toggleFavorite(id: String) {
+        viewModelScope.launch {
+            historyDataStore.toggleFavorite(id)
+        }
+    }
+
     fun clearHistory() {
         viewModelScope.launch {
             historyDataStore.clearHistory()
@@ -40,11 +46,11 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun exportHistoryToCsv(history: List<HistoryItem>): String {
-        val builder = StringBuilder("Content,Type,Timestamp,Source\n")
+        val builder = StringBuilder("Content,Type,Timestamp,Source,Favorite\n")
         for (item in history) {
             val source = if (item.isGenerated) "Generated" else "Scanned"
             val content = item.content.replace("\"", "\"\"")
-            builder.append("\"$content\",${item.type.name},${item.timestamp},$source\n")
+            builder.append("\"$content\",${item.type.name},${item.timestamp},$source,${item.isFavorite}\n")
         }
         return builder.toString()
     }
@@ -57,6 +63,7 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
             obj.put("type", item.type.name)
             obj.put("timestamp", item.timestamp)
             obj.put("source", if (item.isGenerated) "Generated" else "Scanned")
+            obj.put("favorite", item.isFavorite)
             orgArray.put(obj)
         }
         return orgArray.toString(4)
