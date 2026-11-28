@@ -35,7 +35,7 @@
     <main class="max-w-3xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
         <header class="mb-12">
             <h1 class="text-4xl font-black mb-4">Privacy Policy</h1>
-            <p class="text-slate-500 italic">Last updated: November 4, 2026</p>
+            <p class="text-slate-500 italic">Last updated: November 28, 2026</p>
         </header>
 
         <div class="prose prose-slate lg:prose-lg max-w-none">
@@ -67,7 +67,7 @@
                 </h2>
                 <p>Pure-QR does not request or use internet permissions. The app cannot send or receive data over the
                     network.</p>
-                <p>The app includes a link to the Pure-QR website. Tapping it opens your default browser as a separate app — Pure-QR itself
+                <p>When you tap a link found in a scanned or generated code, it opens in your default browser as a separate app — Pure-QR itself
                    does not make any network requests or transmit any data.</p>
             </section>
 
@@ -111,6 +111,8 @@
                     <li>You can share text or links from other apps to Pure-QR to generate codes.</li>
                     <li>This interaction is handled locally via the Android intent system.</li>
                     <li>Pure-QR does not track which apps share data with it.</li>
+                    <li>If a scanned code contains an email, SMS, phone number, location or calendar event, the app can offer a button that opens your email, messaging, dialer, maps or calendar app with the details filled in. This only happens when you tap the button; you then send, call or save from that app, and Pure-QR itself sends nothing.</li>
+                    <li>The home screen shortcuts and the home screen widget only open Pure-QR. They collect no data.</li>
                 </ul>
             </section>
 
@@ -133,20 +135,41 @@
             <section class="mb-10">
                 <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
                     <i data-lucide="folder" class="w-6 h-6"></i>
-                    7. File Access
+                    7. File &amp; Image Access
                 </h2>
-                <p class="mb-4">When saving PNG or PDF files:</p>
+                <p class="mb-4">When saving PNG, PDF or SVG files:</p>
                 <ul class="list-disc pl-6 space-y-2">
                     <li>Files are stored locally on your device in the Pictures or Documents folders.</li>
                     <li>Pure-QR does not access any other files on your device.</li>
                     <li>No file data is transmitted or collected.</li>
+                </ul>
+                <p class="mt-4 mb-4">When you scan a code from an image, or choose a custom logo for a code:</p>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li>The app uses the Android photo picker.</li>
+                    <li>You select the image manually.</li>
+                    <li>Pure-QR receives access only to the image you select, and never browses your photos.</li>
+                    <li>The image is processed locally on your device. It is not uploaded or shared, and a chosen logo is kept only in memory while you edit the code.</li>
+                </ul>
+            </section>
+
+            <section class="mb-10">
+                <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
+                    <i data-lucide="history" class="w-6 h-6"></i>
+                    8. Local Storage
+                </h2>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li>Pure-QR keeps a history of the codes you generate and scan, including the content of those codes and any favorites you mark, plus your theme setting.</li>
+                    <li>This data is stored only in the app's private storage on your device and is never transmitted by Pure-QR.</li>
+                    <li>You can delete items individually or clear the history in the app. Favorites are kept when you clear the history until you remove them. Uninstalling the app removes all of it.</li>
+                    <li>History is exported (CSV or JSON) only when you choose to, through the Android share sheet.</li>
+                    <li>If you have device backup turned on, Android may include app data in your own backup, which is controlled by your device settings and not by Pure-QR.</li>
                 </ul>
             </section>
 
             <section class="mb-10">
                 <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
                     <i data-lucide="baby" class="w-6 h-6"></i>
-                    8. Children’s Privacy
+                    9. Children’s Privacy
                 </h2>
                 <p>Pure-QR does not collect any data from users of any age, including children.</p>
             </section>
@@ -154,13 +177,13 @@
             <section class="mb-10">
                 <h2 class="text-2xl font-bold mb-4 text-indigo-600 flex items-center gap-2">
                     <i data-lucide="file-text" class="w-6 h-6"></i>
-                    9. Changes to This Policy
+                    10. Changes to This Policy
                 </h2>
                 <p>If this privacy policy is updated, the new version will be posted on this page, and significant changes will be noted in the app’s Google Play release notes.</p>
             </section>
 
             <section class="mb-10 border-t border-slate-200 pt-10">
-                <h2 class="text-xl font-bold mb-4">10. Contact</h2>
+                <h2 class="text-xl font-bold mb-4">11. Contact</h2>
                 <p class="mb-2">If you have questions about this privacy policy, you can contact the developer at:</p>
                 <ul class="list-disc pl-6 space-y-2">
                     <li><a href="mailto:janos.szabo@gmail.com" class="text-indigo-600 font-medium">janos.szabo@gmail.com</a></li>

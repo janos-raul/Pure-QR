@@ -1,5 +1,5 @@
 Pure-QR – Privacy Policy
-Last updated: November 4, 2026
+Last updated: November 28, 2026
 
 Pure-QR is committed to protecting your privacy. This app is designed to operate 100% offline and does not collect, store, or transmit any personal data.
 
@@ -15,7 +15,7 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
 2. No Internet Access
    Pure-QR does not request or use internet permissions.
    The app cannot send or receive data over the network.
-   The app includes a link to the Pure-QR website. Tapping it opens your default browser as a separate app — Pure-QR itself does not make any network requests or transmit any data.
+   When you tap a link found in a scanned or generated code, it opens in your default browser as a separate app — Pure-QR itself does not make any network requests or transmit any data.
 
 3. Camera Access
    When you use the Scanner feature:
@@ -36,6 +36,8 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
    - You can share text or links from other apps to Pure-QR to generate codes.
    - This interaction is handled locally via the Android intent system.
    - Pure-QR does not track which apps share data with it.
+   - If a scanned code contains an email, SMS, phone number, location or calendar event, the app can offer a button that opens your email, messaging, dialer, maps or calendar app with the details filled in. This only happens when you tap the button; you then send, call or save from that app, and Pure-QR itself sends nothing.
+   - The home screen shortcuts and the home screen widget only open Pure-QR. They collect no data.
 
 6. Contact Access (Optional)
    If you choose to import a contact to generate a vCard QR code:
@@ -47,19 +49,32 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
    
    Pure-QR never accesses your full contact list.
 
-7. File Access
-   When saving PNG or PDF files:
+7. File & Image Access
+   When saving PNG, PDF or SVG files:
    - Files are stored locally on your device in the Pictures or Documents folders.
    - Pure-QR does not access any other files on your device.
    - No file data is transmitted or collected.
 
-8. Children’s Privacy
+   When you scan a code from an image, or choose a custom logo for a code:
+   - The app uses the Android photo picker.
+   - You select the image manually.
+   - Pure-QR receives access only to the image you select, and never browses your photos.
+   - The image is processed locally on your device. It is not uploaded or shared, and a chosen logo is kept only in memory while you edit the code.
+
+8. Local Storage
+   - Pure-QR keeps a history of the codes you generate and scan, including the content of those codes and any favorites you mark, plus your theme setting.
+   - This data is stored only in the app's private storage on your device and is never transmitted by Pure-QR.
+   - You can delete items individually or clear the history in the app. Favorites are kept when you clear the history until you remove them. Uninstalling the app removes all of it.
+   - History is exported (CSV or JSON) only when you choose to, through the Android share sheet.
+   - If you have device backup turned on, Android may include app data in your own backup, which is controlled by your device settings and not by Pure-QR.
+
+9. Children’s Privacy
    Pure-QR does not collect any data from users of any age, including children.
 
-9. Changes to This Policy
+10. Changes to This Policy
    If this privacy policy is updated, the new version will be posted on the Pure-QR website (https://pure-qr.eu/privacy.html), and significant changes will be noted in the app’s Google Play release notes.
 
-10. Contact
+11. Contact
    If you have questions about this privacy policy, you can contact the developer at:
    - janos.szabo@gmail.com
    - https://pure-qr.eu
