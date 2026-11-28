@@ -90,9 +90,13 @@ fun GeneratorScreen(
     var showNamingDialog by remember { mutableStateOf(false) }
     var exportType by remember { mutableStateOf<ExportType?>(null) }
 
+    // Ignore extra taps while the contact picker or permission dialog is already opening
+    var contactFlowOpen by remember { mutableStateOf(false) }
+
     val contactLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickContact()
     ) { uri: Uri? ->
+        contactFlowOpen = false
         uri?.let { viewModel.importContact(context, it) }
     }
 
@@ -103,6 +107,7 @@ fun GeneratorScreen(
         if (isGranted) {
             contactLauncher.launch(null)
         } else {
+            contactFlowOpen = false
             scope.launch {
                 snackBarHostState.showSnackbar(permissionDeniedMessage)
             }
@@ -110,9 +115,12 @@ fun GeneratorScreen(
     }
 
     val onImportContact = {
-        when (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)) {
-            PackageManager.PERMISSION_GRANTED -> contactLauncher.launch(null)
-            else -> permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        if (!contactFlowOpen) {
+            contactFlowOpen = true
+            when (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)) {
+                PackageManager.PERMISSION_GRANTED -> contactLauncher.launch(null)
+                else -> permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+            }
         }
     }
 
@@ -545,9 +553,12 @@ fun QrCustomizationSection(
     viewModel: GeneratorViewModel
 ) {
     val context = LocalContext.current
+    // Ignore extra taps while the picker is already opening
+    var logoPickerOpen by remember { mutableStateOf(false) }
     val logoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
+        logoPickerOpen = false
         uri?.let { viewModel.setLogo(context, it) }
     }
 
@@ -627,7 +638,12 @@ fun QrCustomizationSection(
                     }
                     else -> LogoSelection(
                         logo = uiState.logoBitmap,
-                        onPick = { logoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        onPick = {
+                            if (!logoPickerOpen) {
+                                logoPickerOpen = true
+                                logoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            }
+                        },
                         onRemove = { viewModel.clearLogo() }
                     )
                 }

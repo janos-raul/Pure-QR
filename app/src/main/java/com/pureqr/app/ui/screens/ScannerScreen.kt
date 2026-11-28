@@ -138,9 +138,12 @@ fun ScannerScreen(
 
     // Decode a code from a picture (screenshot, photo). The photo picker needs no storage permission
     // and the image never leaves the device.
+    // Ignore extra taps while the picker is already opening
+    var imagePickerOpen by remember { mutableStateOf(false) }
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
+        imagePickerOpen = false
         if (uri != null) {
             try {
                 val image = InputImage.fromFilePath(context, uri)
@@ -183,7 +186,10 @@ fun ScannerScreen(
                 actions = {
                     if (selectedTab == 0) {
                         IconButton(onClick = {
-                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            if (!imagePickerOpen) {
+                                imagePickerOpen = true
+                                imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            }
                         }) {
                             Icon(Icons.Filled.Image, contentDescription = "Scan from image")
                         }
