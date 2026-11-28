@@ -1,0 +1,19 @@
+# Pure-QR
+
+> Private QR code and barcode scanner and generator for Android, with built-in scam and phishing checks. It works 100% offline: no internet permission, no tracking, no ads. Open source under the MIT license.
+
+## Pages
+
+- [Home](https://pure-qr.eu/): features, how it works and FAQ
+- [Privacy policy](https://pure-qr.eu/privacy.html): what the app asks for and what it stores
+- [Terms of service](https://pure-qr.eu/terms/)
+- [Source code and changelog](https://github.com/janos-raul/Pure-QR)
+- [Google Play](https://play.google.com/store/apps/details?id=com.pureqr.app)
+
+## Facts
+
+- Platform: Android 7.0 and newer.
+- Scan: QR codes and barcodes with the camera, or from a screenshot or photo. Everything is analysed on the device.
+- Create: text, links, WiFi, contacts (vCard), email, SMS, phone, location, calendar events, crypto addresses and barcodes (Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF, Data Matrix, Aztec, PDF417). Export as PNG, PDF or SVG.
+- Payload Inspector: checks the text of every scanned code for scams and tracking and shows one of four risk levels: Low risk, Worth a look, Use caution, High risk. It never opens or looks up the link.
+- Permissions: Camera, to scan. No internet, no contacts.
