@@ -10,36 +10,24 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
+// Used when wallpaper colors are not available (Android 11 and older, some emulators)
 private val DarkColorScheme = darkColorScheme(
-    primary = Blue80,
-    secondary = BlueGrey80,
-    tertiary = DarkBlue80,
+    primary = Purple80,
+    secondary = PurpleGrey80,
+    tertiary = Pink80,
     background = DarkBackground,
-    surface = DarkCardColor,
-    primaryContainer = Color(0xFF004785),
-    onPrimaryContainer = Color(0xFFD6E3FF),
-    secondaryContainer = Color(0xFF3E4759),
-    onSecondaryContainer = Color(0xFFD7E2FF),
-    surfaceVariant = Color(0xFF44474E),
-    onSurfaceVariant = Color(0xFFC4C6D0)
+    surface = DarkCardColor
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Blue40,
-    secondary = BlueGrey40,
-    tertiary = DarkBlue40,
+    primary = Purple40,
+    secondary = PurpleGrey40,
+    tertiary = Pink40,
     background = LightBackground,
-    surface = CardColor,
-    primaryContainer = Color(0xFFD6E3FF),
-    onPrimaryContainer = Color(0xFF001B3E),
-    secondaryContainer = Color(0xFFD7E2FF),
-    onSecondaryContainer = Color(0xFF121A2B),
-    surfaceVariant = Color(0xFFE0E2EC),
-    onSurfaceVariant = Color(0xFF44474E)
+    surface = CardColor
 )
 
 // One corner scale for the whole app: chips/fields 12, cards 16, sheets 24, hero surfaces 28
@@ -53,7 +41,7 @@ private val AppShapes = Shapes(
 @Composable
 fun PureQRTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Wallpaper colors on Android 12+; the blue brand palette above is used on older versions
+    // Wallpaper colors on Android 12+; the palette above is used on older versions
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
