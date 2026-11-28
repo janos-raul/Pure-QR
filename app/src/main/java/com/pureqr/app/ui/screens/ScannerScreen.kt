@@ -61,6 +61,7 @@ import com.pureqr.app.util.BarcodeParser
 import com.pureqr.app.util.QrActions
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.SurfaceOrientedMeteringPointFactory
@@ -106,6 +107,32 @@ fun ScannerScreen(
     var manualZoom by remember { mutableFloatStateOf(0f) }
     var isManualZoom by remember { mutableStateOf(false) }
     var showZoomLabel by remember { mutableStateOf(false) }
+    var zoomJob by remember { mutableStateOf<Job?>(null) }
+
+    // Zoom smoothly to [target] (0..1), show the zoom label for a few seconds, then hand control
+    // back to auto-zoom. A new request replaces the previous one so its timer cannot reset us early.
+    val zoomTo: (Float) -> Unit = zoomTo@{ target ->
+        isManualZoom = true
+        manualZoom = target
+        showZoomLabel = true
+        val cam = camera ?: return@zoomTo
+        val currentZoom = cam.cameraInfo.zoomState.value?.linearZoom ?: 0f
+        zoomJob?.cancel()
+        zoomJob = coroutineScope.launch {
+            val steps = 15
+            val stepDelay = 200L / steps
+            for (i in 1..steps) {
+                val t = i.toFloat() / steps
+                val eased = 1f - (1f - t) * (1f - t) * (1f - t)
+                cam.cameraControl.setLinearZoom((currentZoom + (target - currentZoom) * eased).coerceIn(0f, 1f))
+                delay(stepDelay)
+            }
+            delay(4000)
+            isManualZoom = false
+            showZoomLabel = false
+            manualZoom = 0f
+        }
+    }
 
     // Permission Handling
     var hasCameraPermission by remember { mutableStateOf(false) }
@@ -241,28 +268,8 @@ fun ScannerScreen(
                     onCameraReady = { camera = it },
                     currentZoomRatio = manualZoom,
                     showZoomLabel = showZoomLabel,
-                    onTapToZoom = { zoom ->
-                        isManualZoom = true
-                        manualZoom = zoom
-                        showZoomLabel = true
-                        val cam = camera ?: return@CameraPreview
-                        val currentZoom = cam.cameraInfo.zoomState.value?.linearZoom ?: 0f
-                        coroutineScope.launch {
-                            val steps = 15
-                            val stepDelay = 200L / steps
-                            for (i in 1..steps) {
-                                val t = i.toFloat() / steps
-                                val eased = 1f - (1f - t) * (1f - t) * (1f - t)
-                                val z = currentZoom + (zoom - currentZoom) * eased
-                                cam.cameraControl.setLinearZoom(z.coerceIn(0f, 1f))
-                                delay(stepDelay)
-                            }
-                            delay(4000)
-                            isManualZoom = false
-                            showZoomLabel = false
-                            manualZoom = 0f
-                        }
-                    },
+                    onTapToZoom = { zoom -> zoomTo(zoom) },
+                    onZoomIn = { zoomTo((manualZoom + 0.2f).coerceAtMost(1f)) },
                     onBarcodesDetected = { barcodes, size ->
                         viewModel.onBarcodesDetected(barcodes, size)
                     }
@@ -277,29 +284,7 @@ fun ScannerScreen(
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             viewModel.onBarcodeSelected(it)
                         },
-                        onTapThrough = {
-                            val next = (manualZoom + 0.2f).coerceAtMost(1f)
-                            isManualZoom = true
-                            manualZoom = next
-                            showZoomLabel = true
-                            val cam = camera ?: return@ScannerOverlay
-                            val currentZoom = cam.cameraInfo.zoomState.value?.linearZoom ?: 0f
-                            coroutineScope.launch {
-                                val steps = 15
-                                val stepDelay = 200L / steps
-                                for (i in 1..steps) {
-                                    val t = i.toFloat() / steps
-                                    val eased = 1f - (1f - t) * (1f - t) * (1f - t)
-                                    val z = currentZoom + (next - currentZoom) * eased
-                                    cam.cameraControl.setLinearZoom(z.coerceIn(0f, 1f))
-                                    delay(stepDelay)
-                                }
-                                delay(4000)
-                                isManualZoom = false
-                                showZoomLabel = false
-                                manualZoom = 0f
-                            }
-                        }
+                        onTapThrough = { zoomTo((manualZoom + 0.2f).coerceAtMost(1f)) }
                     )
 
                     viewModel.lastScannedBarcode?.let { barcode ->
@@ -369,6 +354,7 @@ fun CameraPreview(
     onBarcodesDetected: (List<Barcode>, Size) -> Unit,
     onCameraReady: (Camera) -> Unit = {},
     onTapToZoom: (Float) -> Unit = {},
+    onZoomIn: () -> Unit = {},
     currentZoomRatio: Float = 0f,
     showZoomLabel: Boolean = false
 ) {
@@ -466,16 +452,32 @@ fun CameraPreview(
             }
         }
 
-        // Zoom out button
-        if (currentZoomRatio > 0.05f) {
+        // Zoom buttons on the right edge, outside the scan frame. Half transparent so they stay
+        // out of the way but can still be found; zoom-out only appears once zoomed in.
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilledTonalIconButton(
+                onClick = onZoomIn,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = Color.Black.copy(alpha = 0.4f),
+                    contentColor = Color.White.copy(alpha = 0.85f)
+                )
+            ) {
+                Icon(Icons.Default.ZoomIn, contentDescription = "Zoom in")
+            }
+            // Always laid out so the buttons never jump; dimmed and disabled until zoomed in
             FilledTonalIconButton(
                 onClick = { onTapToZoom(0f) },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = 100.dp),
+                enabled = currentZoomRatio > 0.05f,
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = Color.Black.copy(alpha = 0.6f),
-                    contentColor = Color.White
+                    containerColor = Color.Black.copy(alpha = 0.4f),
+                    contentColor = Color.White.copy(alpha = 0.85f),
+                    disabledContainerColor = Color.Black.copy(alpha = 0.2f),
+                    disabledContentColor = Color.White.copy(alpha = 0.3f)
                 )
             ) {
                 Icon(Icons.Default.ZoomOut, contentDescription = "Zoom out")
@@ -681,14 +683,23 @@ fun ScannerInstructions() {
         modifier = Modifier.fillMaxSize().padding(bottom = 80.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
-        Text(
-            "Point your camera at a QR / Barcode",
-            color = Color.White,
-            style = MaterialTheme.typography.bodyMedium,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                 .padding(horizontal = 16.dp, vertical = 8.dp)
-        )
+        ) {
+            Text(
+                "Point your camera at a QR / Barcode",
+                color = Color.White,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                "Tap the screen or use + to zoom in",
+                color = Color.White.copy(alpha = 0.6f),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 
