@@ -28,6 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Privacy policy and website updated to cover image selection, local history storage and the new actions.
 
 ### Fixed
+- With several codes of the same content in view, only the one you picked gets the box and label, instead of every copy.
 - Text typed in one generator screen no longer shows up when you open that screen again or another one. Every screen opened from the home screen starts empty; your colors and frame stay.
 - An empty Wi-Fi or Contact form no longer makes a code, so empty entries stop appearing in History.
 - Tracking detection no longer reacts to ordinary words such as "reference"; it matches exact link parameters only.

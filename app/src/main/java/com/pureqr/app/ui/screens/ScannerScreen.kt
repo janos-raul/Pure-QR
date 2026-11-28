@@ -1076,7 +1076,7 @@ private fun DrawScope.drawBarcodeHighlight(
     barcode.boundingBox?.let { box ->
         val rawValue = barcode.rawValue ?: ""
         val risk = SecurityUtils.calculateRisk(rawValue)
-        val isSelected = selectedBarcode != null && rawValue == selectedBarcode.rawValue
+        val isSelected = selectedBarcode != null && barcode === selectedBarcode
         
         val leftF = box.left * scale + offsetX
         val topF = box.top * scale + offsetY

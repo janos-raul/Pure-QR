@@ -8,6 +8,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.pureqr.app.ui.screens.SecurityUtils.calculateRisk
+import com.pureqr.app.util.CodePosition
+import com.pureqr.app.util.SelectionTracker
+
+private fun Barcode.position(): CodePosition? {
+    val box = boundingBox ?: return null
+    return CodePosition(rawValue ?: "", box.exactCenterX(), box.exactCenterY())
+}
 
 class ScannerViewModel : ViewModel() {
     var selectedTab by mutableIntStateOf(0)
@@ -38,8 +45,19 @@ class ScannerViewModel : ViewModel() {
         detectedBarcodes = barcodes.take(10)
         imageSize = size
         
-        if (barcodes.isNotEmpty() && !scanSucceeded && lastScannedBarcode == null) {
-            lastScannedBarcode = barcodes[0]
+        if (barcodes.isNotEmpty() && !scanSucceeded) {
+            val selected = lastScannedBarcode
+            if (selected == null) {
+                lastScannedBarcode = barcodes[0]
+            } else {
+                // Follow the picked code from frame to frame, so only that one is highlighted
+                // even when several codes in view carry the same text
+                val from = selected.position()
+                val index = from?.let { origin ->
+                    SelectionTracker.nearestIndex(origin, barcodes.map { it.position() ?: CodePosition("", 0f, 0f) })
+                }
+                if (index != null) lastScannedBarcode = barcodes[index]
+            }
         }
     }
 
