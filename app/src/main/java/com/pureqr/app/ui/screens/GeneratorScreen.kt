@@ -642,38 +642,62 @@ private fun LogoSelection(
     onPick: () -> Unit,
     onRemove: () -> Unit
 ) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "Center Logo",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.titleSmall
         )
-        Spacer(Modifier.height(8.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (logo != null) {
-                Image(
-                    bitmap = logo.asImageBitmap(),
-                    contentDescription = "Selected logo",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                )
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(
+                        1.5.dp,
+                        MaterialTheme.colorScheme.outline,
+                        RoundedCornerShape(16.dp)
+                    )
+                    .clickable(onClickLabel = "Choose a logo image", onClick = onPick),
+                contentAlignment = Alignment.Center
+            ) {
+                if (logo != null) {
+                    Image(
+                        bitmap = logo.asImageBitmap(),
+                        contentDescription = "Selected logo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(
+                        Icons.Default.Image,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
             }
-            OutlinedButton(onClick = onPick, shape = RoundedCornerShape(12.dp)) {
-                Text(if (logo == null) "Choose image" else "Change")
-            }
-            if (logo != null) {
-                TextButton(onClick = onRemove) { Text("Remove") }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(onClick = onPick) {
+                        Text(if (logo == null) "Choose image" else "Change")
+                    }
+                    if (logo != null) {
+                        TextButton(onClick = onRemove) { Text("Remove") }
+                    }
+                }
             }
         }
+        Text(
+            text = "Shown in the middle of the code. Square images work best, and the code stays scannable.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColorSelection(
     title: String,
@@ -953,41 +977,28 @@ private fun ColorPickerDialog(initial: Int, onDismiss: () -> Unit, onConfirm: (I
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FrameSelection(
     selectedFrame: QrFrame,
     onFrameSelected: (QrFrame) -> Unit
 ) {
     Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 8.dp)
-        ) {
-            Icon(
-                Icons.Default.CropOriginal,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = "Frame Style",
-                style = MaterialTheme.typography.titleSmall
-            )
-        }
+        Text(
+            text = "Frame Style",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(bottom = 10.dp)
+        )
 
-        LazyRow(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 4.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(QrFrame.entries.toTypedArray()) { frame ->
-                val isSelected = selectedFrame == frame
-                
+            QrFrame.entries.forEach { frame ->
                 FilterChip(
-                    selected = isSelected,
+                    selected = selectedFrame == frame,
                     onClick = { onFrameSelected(frame) },
-                    label = { Text(frame.label) },
-                    shape = RoundedCornerShape(8.dp)
+                    label = { Text(if (frame == QrFrame.NONE) "None" else frame.label.removeSuffix(" Frame")) }
                 )
             }
         }
