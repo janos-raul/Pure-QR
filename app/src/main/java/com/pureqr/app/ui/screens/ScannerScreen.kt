@@ -439,7 +439,12 @@ fun ScannerScreen(
                                             onCodeScanned(lastScannedBarcode!!) 
                                         },
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (isSelectedMalicious) Color(0xFFD32F2F) else Color(0xFF4CAF50)
+                                            containerColor = when {
+                                                isSelectedMalicious -> Color(0xFFD32F2F)
+                                                isCaution -> Color(0xFFF57C00)
+                                                else -> Color(0xFF2E7D32)
+                                            },
+                                            contentColor = Color.White
                                         ),
                                         shape = RoundedCornerShape(16.dp),
                                         modifier = Modifier.weight(1f).height(52.dp)
