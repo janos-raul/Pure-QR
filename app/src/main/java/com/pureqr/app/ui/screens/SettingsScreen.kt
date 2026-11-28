@@ -304,10 +304,10 @@ fun InspectorInfoDialog(onDismiss: () -> Unit) {
                     Spacer(modifier = Modifier.height(24.dp))
                     InspectorSectionTitle("Risk levels")
                     Spacer(modifier = Modifier.height(8.dp))
-                    RiskLevelRow(RiskLevel.LOW.color, "Safe", "Nothing suspicious was found.")
+                    RiskLevelRow(RiskLevel.LOW.color, "Low risk", "Nothing suspicious was found.")
                     RiskLevelRow(RiskLevel.INFO.color, "Worth a look", "Harmless, but there are details to know about, such as trackers.")
                     RiskLevelRow(RiskLevel.MEDIUM.color, "Use caution", "The code triggers an action or looks unusual. Check before you continue.")
-                    RiskLevelRow(RiskLevel.HIGH.color, "Dangerous", "A known scam or attack technique. Do not open it unless you are sure.")
+                    RiskLevelRow(RiskLevel.HIGH.color, "High risk", "A known scam or attack technique. Do not open it unless you are sure.")
 
                     Spacer(modifier = Modifier.height(28.dp))
                     InspectorSectionTitle("What it checks")

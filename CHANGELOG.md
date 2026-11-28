@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Payload Inspector:** many more checks, all offline. Look-alike and mixed-alphabet domains, `user@host` tricks, raw IP addresses, link shorteners, risky domain endings, brand impersonation, hidden redirects and unencrypted links; apps, installers, archives and macro documents by real file type; `javascript:` and `data:` links; phone service codes and premium short-code SMS; payment requests and 2FA secrets; open, WEP and hidden Wi-Fi; invisible or text-reversing characters.
 
 ### Changed
+- Risk levels have the same names everywhere (scanner badge, label on the code, result card and help): **Low risk**, **Worth a look**, **Use caution** and **High risk**. "Safe" is gone, because a check on the device cannot promise a code is safe.
 - The **Import from Contacts** button is removed from the Contact (vCard) screen. You type the details yourself, and Pure-QR no longer asks for the Contacts permission at all.
 - The automatic logos for Wi-Fi, Contact and Crypto codes use the same new badges instead of the old drawn icons, and can now be switched off.
 - The "URL" type is now called "Link".

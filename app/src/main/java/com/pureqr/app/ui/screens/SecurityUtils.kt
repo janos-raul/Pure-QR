@@ -12,9 +12,9 @@ import com.pureqr.app.util.Severity
 
 enum class RiskLevel(val label: String, val color: Color) {
     HIGH("HIGH RISK", Color(0xFFE57373)),
-    MEDIUM("MODERATE RISK", Color(0xFFFFB74D)),
+    MEDIUM("USE CAUTION", Color(0xFFFFB74D)),
     LOW("LOW RISK", Color(0xFF81C784)),
-    INFO("INFO", Color(0xFF64B5F6))
+    INFO("WORTH A LOOK", Color(0xFF64B5F6))
 }
 
 data class AnalysisFinding(

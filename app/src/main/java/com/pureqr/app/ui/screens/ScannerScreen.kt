@@ -609,9 +609,9 @@ fun BarcodeActionCard(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = when {
-                            isMalicious -> "MALICIOUS PAYLOAD"
+                            isMalicious -> "HIGH RISK"
                             isCaution -> "USE CAUTION"
-                            else -> "SAFE PAYLOAD"
+                            else -> "LOW RISK"
                         },
                         color = Color.White,
                         style = MaterialTheme.typography.titleSmall,
@@ -1124,9 +1124,9 @@ private fun DrawScope.drawSelectionLabel(
         else -> Color.Green
     }
     val label = when (risk) {
-        RiskLevel.HIGH -> "RISKY !"
-        RiskLevel.MEDIUM -> "CAUTION"
-        else -> "SAFE"
+        RiskLevel.HIGH -> "HIGH RISK"
+        RiskLevel.MEDIUM -> "USE CAUTION"
+        else -> "LOW RISK"
     }
     val centerX = leftF + (rightF - leftF) / 2f
 
