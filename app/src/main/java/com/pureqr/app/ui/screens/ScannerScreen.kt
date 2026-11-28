@@ -134,6 +134,14 @@ fun ScannerScreen(
         }
     }
 
+    // Step the zoom up or down from where the camera really is, so + and - always do what they say
+    // (auto-zoom may have moved the camera since the last manual change).
+    val zoomBy: (Float) -> Unit = { delta ->
+        val actual = camera?.cameraInfo?.zoomState?.value?.linearZoom ?: manualZoom
+        val from = if (zoomJob?.isActive == true) manualZoom else actual
+        zoomTo((from + delta).coerceIn(0f, 1f))
+    }
+
     // Permission Handling
     var hasCameraPermission by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(
@@ -268,8 +276,6 @@ fun ScannerScreen(
                     onCameraReady = { camera = it },
                     currentZoomRatio = manualZoom,
                     showZoomLabel = showZoomLabel,
-                    onTapToZoom = { zoom -> zoomTo(zoom) },
-                    onZoomIn = { zoomTo((manualZoom + 0.2f).coerceAtMost(1f)) },
                     onBarcodesDetected = { barcodes, size ->
                         viewModel.onBarcodesDetected(barcodes, size)
                     }
@@ -284,7 +290,7 @@ fun ScannerScreen(
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             viewModel.onBarcodeSelected(it)
                         },
-                        onTapThrough = { zoomTo((manualZoom + 0.2f).coerceAtMost(1f)) }
+                        onTapThrough = { zoomBy(0.2f) }
                     )
 
                     viewModel.lastScannedBarcode?.let { barcode ->
@@ -297,6 +303,12 @@ fun ScannerScreen(
                             }
                         )
                     } ?: ScannerInstructions()
+
+                    ZoomButtons(
+                        onZoomIn = { zoomBy(0.2f) },
+                        onZoomOut = { zoomBy(-0.2f) },
+                        modifier = Modifier.align(Alignment.CenterEnd)
+                    )
                 } else {
                     InspectorView(
                         lastScannedBarcode = viewModel.lastScannedBarcode,
@@ -353,8 +365,6 @@ fun CameraPreview(
     scanSucceeded: Boolean,
     onBarcodesDetected: (List<Barcode>, Size) -> Unit,
     onCameraReady: (Camera) -> Unit = {},
-    onTapToZoom: (Float) -> Unit = {},
-    onZoomIn: () -> Unit = {},
     currentZoomRatio: Float = 0f,
     showZoomLabel: Boolean = false
 ) {
@@ -449,38 +459,6 @@ fun CameraPreview(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
-            }
-        }
-
-        // Zoom buttons on the right edge, outside the scan frame. Half transparent so they stay
-        // out of the way but can still be found; zoom-out only appears once zoomed in.
-        Column(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilledTonalIconButton(
-                onClick = onZoomIn,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = Color.Black.copy(alpha = 0.4f),
-                    contentColor = Color.White.copy(alpha = 0.85f)
-                )
-            ) {
-                Icon(Icons.Default.ZoomIn, contentDescription = "Zoom in")
-            }
-            // Always laid out so the buttons never jump; dimmed and disabled until zoomed in
-            FilledTonalIconButton(
-                onClick = { onTapToZoom(0f) },
-                enabled = currentZoomRatio > 0.05f,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = Color.Black.copy(alpha = 0.4f),
-                    contentColor = Color.White.copy(alpha = 0.85f),
-                    disabledContainerColor = Color.Black.copy(alpha = 0.2f),
-                    disabledContentColor = Color.White.copy(alpha = 0.3f)
-                )
-            ) {
-                Icon(Icons.Default.ZoomOut, contentDescription = "Zoom out")
             }
         }
     }
@@ -673,6 +651,42 @@ fun BarcodeActionCard(
                     Text(if (isMalicious) "Use Anyway" else "Use Code")
                 }
             }
+        }
+    }
+}
+
+/**
+ * Zoom buttons on the right edge, outside the scan frame. Half transparent so they stay out of the
+ * way but can still be found. They must be drawn above [ScannerOverlay], which covers the screen
+ * and would otherwise take every tap for itself.
+ */
+@Composable
+fun ZoomButtons(
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(end = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilledTonalIconButton(
+            onClick = onZoomIn,
+            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = Color.Black.copy(alpha = 0.4f),
+                contentColor = Color.White.copy(alpha = 0.85f)
+            )
+        ) {
+            Icon(Icons.Default.ZoomIn, contentDescription = "Zoom in")
+        }
+        FilledTonalIconButton(
+            onClick = onZoomOut,
+            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = Color.Black.copy(alpha = 0.4f),
+                contentColor = Color.White.copy(alpha = 0.85f)
+            )
+        ) {
+            Icon(Icons.Default.ZoomOut, contentDescription = "Zoom out")
         }
     }
 }
