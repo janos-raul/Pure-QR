@@ -3,7 +3,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android)](https://www.android.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4+-7F52FF?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25_Offline-success?style=for-the-badge)](docs/Pure-QR_PrivacyPolicy.md)
+[![Privacy](https://img.shields.io/badge/Privacy-100%25_Offline-success?style=for-the-badge)](public/Pure-QR_PrivacyPolicy.md)
 
 **Pure-QR** is a minimalist, privacy-first Android application designed for generating and scanning QR codes and barcodes. Built with modern Android technologies, it ensures all data stays on your device—no internet, no tracking, no compromise.
 
@@ -31,12 +31,11 @@
 ## 🚀 Key Features
 
 ### 🔍 Smart Scanner & Inspector
+- **Scan from Image:** Decode screenshots and photos, fully on-device.
 - **Auto-Detection:** Seamlessly switches between QR and 1D Barcode modes.
 - **Auto-Zoom:** Intelligent focus on small or distant codes using Google ML Kit.
 - **Payload Inspector (New):** Audit raw code content before opening. Detect tracking parameters (UTM, ref, etc.) instantly.
 - **Visual Feedback:** Modern scanning animation with real-time feedback.
-- **Scan from Image:** Decode a screenshot or photo from your gallery, fully on-device.
-- **Smart Actions:** Email, SMS, phone numbers, locations and calendar events open in your own apps, only after you confirm.
 
 ### ✍️ Advanced Generator
 Generate high-quality, branded QR codes for:
@@ -44,25 +43,24 @@ Generate high-quality, branded QR codes for:
 - 🔗 **URLs & Links**
 - 📶 **WiFi Networks** (SSID, Password, Encryption)
 - 📇 **Contacts** (vCard format with import from phonebook)
-- ✉️ **Email**, 💬 **SMS** and 📞 **Phone** numbers
-- 📍 **Locations** (geo coordinates)
-- 📅 **Calendar Events** (iCalendar)
 - 💰 **Crypto Addresses**
+- ✉️ **Email, SMS, Phone, Location & Calendar Events**
 - 📊 **1D Barcodes** (Code 128)
 
 ### 🎨 Deep Customization
 - **Offline Branding:** Choose Foreground, Background, and Frame colors.
 - **Dynamic Frames:** Multiple styles including Rounded, Thick, Modern, and Dotted.
 - **Smart Icons:** Automatic center logos for WiFi, V-Cards, and Crypto for professional branding.
-- **Your Own Logo:** Pick any image as the center logo.
 
 ### 📤 System Integration
 - **Share-to-QR:** Generate codes directly from your browser or other apps via the Android Share sheet.
 - **Export Formats:** Save as high-resolution PNG, professional PDF, or scalable SVG.
-- **Shortcuts & Widget:** Long-press the app icon for Scan and History, or add the one-tap scan widget.
 
-### 🕘 History
-- Search, star your favorites (they are never auto-deleted), and export to CSV or JSON.
+---
+
+## 📝 What's New
+
+See the [CHANGELOG](CHANGELOG.md).
 
 ---
 
