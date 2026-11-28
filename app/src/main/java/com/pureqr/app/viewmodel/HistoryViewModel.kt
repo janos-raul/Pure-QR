@@ -46,11 +46,11 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun exportHistoryToCsv(history: List<HistoryItem>): String {
-        val builder = StringBuilder("Content,Type,Timestamp,Source,Favorite\n")
+        val builder = StringBuilder("Content,Type,Timestamp,Source,Favorite,Format\n")
         for (item in history) {
             val source = if (item.isGenerated) "Generated" else "Scanned"
             val content = item.content.replace("\"", "\"\"")
-            builder.append("\"$content\",${item.type.name},${item.timestamp},$source,${item.isFavorite}\n")
+            builder.append("\"$content\",${item.type.name},${item.timestamp},$source,${item.isFavorite},${item.format.orEmpty()}\n")
         }
         return builder.toString()
     }
@@ -64,6 +64,7 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
             obj.put("timestamp", item.timestamp)
             obj.put("source", if (item.isGenerated) "Generated" else "Scanned")
             obj.put("favorite", item.isFavorite)
+            item.format?.let { obj.put("format", it) }
             orgArray.put(obj)
         }
         return orgArray.toString(4)

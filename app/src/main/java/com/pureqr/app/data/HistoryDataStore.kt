@@ -35,7 +35,7 @@ class HistoryDataStore(private val context: Context) {
             val currentHistory = parseHistoryJson(currentHistoryJson).toMutableList()
             
             // Check for duplicates (same content and type)
-            val existingIndex = currentHistory.indexOfFirst { it.content == item.content && it.type == item.type }
+            val existingIndex = currentHistory.indexOfFirst { it.content == item.content && it.type == item.type && it.format == item.format }
             var newItem = item
             if (existingIndex != -1) {
                 // Keep the star when the same code is saved again
@@ -94,7 +94,8 @@ class HistoryDataStore(private val context: Context) {
                         type = QrType.valueOf(obj.getString("type")),
                         timestamp = obj.getLong("timestamp"),
                         isGenerated = obj.optBoolean("isGenerated", true),
-                        isFavorite = obj.optBoolean("isFavorite", false)
+                        isFavorite = obj.optBoolean("isFavorite", false),
+                        format = obj.optString("format").takeIf { it.isNotEmpty() }
                     )
                 )
             }
@@ -114,6 +115,7 @@ class HistoryDataStore(private val context: Context) {
             obj.put("timestamp", item.timestamp)
             obj.put("isGenerated", item.isGenerated)
             obj.put("isFavorite", item.isFavorite)
+            item.format?.let { obj.put("format", it) }
             jsonArray.put(obj)
         }
         return jsonArray.toString()

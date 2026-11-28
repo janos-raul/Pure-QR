@@ -6,6 +6,9 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pureqr.app.model.BarcodeData
+import com.pureqr.app.model.BarcodeKind
+import com.pureqr.app.model.BarcodeShape
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.EmailData
 import com.pureqr.app.model.EventData
@@ -54,6 +57,7 @@ data class GeneratorUiState(
     val eventData: EventData = EventData(),
     val cryptoContent: String = "",
     val barcodeContent: String = "",
+    val barcodeFormat: BarcodeKind = BarcodeKind.CODE_128,
     val qrBitmap: Bitmap? = null,
     val logoBitmap: Bitmap? = null,
     val logoChoice: LogoChoice = LogoChoice.Auto,
@@ -92,7 +96,10 @@ class GeneratorViewModel : ViewModel() {
                 QrType.LOCATION -> state.copy(qrType = type, locationData = data as LocationData)
                 QrType.EVENT -> state.copy(qrType = type, eventData = data as EventData)
                 QrType.CRYPTO -> state.copy(qrType = type, cryptoContent = data as String)
-                QrType.BARCODE -> state.copy(qrType = type, barcodeContent = data as String)
+                QrType.BARCODE -> {
+                    val barcode = data as? BarcodeData ?: BarcodeData(data as String)
+                    state.copy(qrType = type, barcodeContent = barcode.content, barcodeFormat = barcode.kind)
+                }
             }
             
             // Extract URLs from the data if it's text-based
@@ -181,8 +188,14 @@ class GeneratorViewModel : ViewModel() {
     }
 
     fun updateBarcode(content: String) {
-        val urls = extractUrls(content)
-        _uiState.update { it.copy(barcodeContent = content, scannedUrls = urls) }
+        val clean = _uiState.value.barcodeFormat.sanitize(content)
+        val urls = extractUrls(clean)
+        _uiState.update { it.copy(barcodeContent = clean, scannedUrls = urls) }
+        generateQr()
+    }
+
+    fun setBarcodeFormat(kind: BarcodeKind) {
+        _uiState.update { it.copy(barcodeFormat = kind, barcodeContent = kind.sanitize(it.barcodeContent)) }
         generateQr()
     }
 
@@ -261,7 +274,7 @@ class GeneratorViewModel : ViewModel() {
         QrType.LOCATION -> QrGenerator.formatLocationContent(state.locationData)
         QrType.EVENT -> QrGenerator.formatEventContent(state.eventData)
         QrType.CRYPTO -> state.cryptoContent
-        QrType.BARCODE -> state.barcodeContent
+        QrType.BARCODE -> state.barcodeFormat.check(state.barcodeContent).content.orEmpty()
     }
 
     /** SVG of the current code, or null when there is nothing to encode. */
@@ -269,7 +282,7 @@ class GeneratorViewModel : ViewModel() {
         val state = _uiState.value
         return QrSvg.generate(
             contentFor(state),
-            isBarcode = state.qrType == QrType.BARCODE,
+            kind = if (state.qrType == QrType.BARCODE) state.barcodeFormat else null,
             foreground = state.foregroundColor,
             background = state.backgroundColor
         )
@@ -290,15 +303,30 @@ class GeneratorViewModel : ViewModel() {
             // Move heavy generation to a background thread
             val bitmap = withContext(Dispatchers.Default) {
                 if (state.qrType == QrType.BARCODE) {
-                    QrGenerator.generateBarcode(
-                        content,
-                        width = 800,
-                        height = 400,
-                        foregroundColor = state.foregroundColor,
-                        backgroundColor = state.backgroundColor,
-                        frameType = state.frameType,
-                        frameColor = state.frameColor
-                    )
+                    val kind = state.barcodeFormat
+                    if (kind.shape == BarcodeShape.SQUARE) {
+                        QrGenerator.generateQrCode(
+                            content,
+                            state.qrSize,
+                            frameType = state.frameType,
+                            frameColor = state.frameColor,
+                            foregroundColor = state.foregroundColor,
+                            backgroundColor = state.backgroundColor,
+                            format = kind.format
+                        )
+                    } else {
+                        QrGenerator.generateBarcode(
+                            content,
+                            width = 800,
+                            height = if (kind.shape == BarcodeShape.WIDE) 300 else 400,
+                            foregroundColor = state.foregroundColor,
+                            backgroundColor = state.backgroundColor,
+                            frameType = state.frameType,
+                            frameColor = state.frameColor,
+                            format = kind.format,
+                            showText = kind.shape == BarcodeShape.BARS
+                        )
+                    }
                 } else {
                     QrGenerator.generateQrCode(
                         content,
@@ -315,12 +343,12 @@ class GeneratorViewModel : ViewModel() {
             _uiState.update { it.copy(qrBitmap = bitmap, isGenerating = false) }
 
             if (!skipHistory) {
-                scheduleSaveToHistory(content, state.qrType)
+                scheduleSaveToHistory(content, state.qrType, state.barcodeFormat.name.takeIf { state.qrType == QrType.BARCODE })
             }
         }
     }
 
-    private fun scheduleSaveToHistory(content: String, type: QrType) {
+    private fun scheduleSaveToHistory(content: String, type: QrType, format: String?) {
         historySaveJob?.cancel()
         historySaveJob = viewModelScope.launch {
             delay(2000) // Debounce 2 seconds
@@ -328,7 +356,8 @@ class GeneratorViewModel : ViewModel() {
                 HistoryItem(
                     content = content,
                     type = type,
-                    isGenerated = true
+                    isGenerated = true,
+                    format = format
                 )
             )
         }

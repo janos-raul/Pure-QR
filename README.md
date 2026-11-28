@@ -32,7 +32,7 @@
 
 ### 🔍 Smart Scanner & Inspector
 - **Scan from Image:** Decode screenshots and photos, fully on-device.
-- **Auto-Detection:** Seamlessly switches between QR and 1D Barcode modes.
+- **Auto-Detection:** Seamlessly switches between QR codes and barcodes.
 - **Auto-Zoom:** Intelligent focus on small or distant codes using Google ML Kit.
 - **Payload Inspector (New):** Audit raw code content before opening. Detect tracking parameters (UTM, ref, etc.) instantly.
 - **Visual Feedback:** Modern scanning animation with real-time feedback.
@@ -45,7 +45,7 @@ Generate high-quality, branded QR codes for:
 - 📇 **Contacts** (vCard format with import from phonebook)
 - 💰 **Crypto Addresses**
 - ✉️ **Email, SMS, Phone, Location & Calendar Events**
-- 📊 **1D Barcodes** (Code 128)
+- 📊 **Barcodes** (Code 128, EAN, UPC, Code 39, ITF, Data Matrix, Aztec, PDF417)
 
 ### 🎨 Deep Customization
 - **Offline Branding:** Choose Foreground, Background, and Frame colors.

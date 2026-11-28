@@ -13,7 +13,6 @@ import androidx.core.graphics.set
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
-import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.QrFrame
@@ -32,12 +31,13 @@ object QrGenerator {
         backgroundColor: Int = Color.WHITE,
         frameType: QrFrame = QrFrame.ROUNDED,
         frameColor: Int = Color.BLACK,
-        logo: Bitmap? = null
+        logo: Bitmap? = null,
+        format: BarcodeFormat = BarcodeFormat.QR_CODE
     ): Bitmap? {
         if (content.isEmpty()) return null
         
         return try {
-            val writer = QRCodeWriter()
+            val writer = MultiFormatWriter()
             
             val hints = mutableMapOf<EncodeHintType, Any>(
                 EncodeHintType.MARGIN to 1,
@@ -46,7 +46,7 @@ object QrGenerator {
             
             val needsOverlay = logo != null
             
-            if (needsOverlay) {
+            if (needsOverlay && format == BarcodeFormat.QR_CODE) {
                 // Use Level H (30% recovery) to compensate for the center overlay and ensure complex data like V-Cards scan correctly
                 hints[EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.H
             }
@@ -55,7 +55,7 @@ object QrGenerator {
             val framePadding = if (hasFrame) (sizePx * 0.15f).toInt() else (sizePx * 0.05f).toInt()
             val qrSize = sizePx - (framePadding * 2)
             
-            val bitMatrix = writer.encode(content, BarcodeFormat.QR_CODE, qrSize, qrSize, hints)
+            val bitMatrix = writer.encode(content, format, qrSize, qrSize, hints)
             
             val bitmap = createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
@@ -177,6 +177,10 @@ object QrGenerator {
         }
     }
 
+    /**
+     * Draws a barcode: stripes with the text below (EAN, UPC, Code 128, Code 39, ITF), or a wide
+     * stacked symbol (PDF417, no text). [width] and [height] are the wanted size of the symbol.
+     */
     fun generateBarcode(
         content: String,
         width: Int,
@@ -184,17 +188,28 @@ object QrGenerator {
         foregroundColor: Int = Color.BLACK,
         backgroundColor: Int = Color.WHITE,
         frameType: QrFrame = QrFrame.ROUNDED,
-        frameColor: Int = Color.BLACK
+        frameColor: Int = Color.BLACK,
+        format: BarcodeFormat = BarcodeFormat.CODE_128,
+        showText: Boolean = true
     ): Bitmap? {
         if (content.isEmpty()) return null
         return try {
-            val writer = MultiFormatWriter()
-            val textAreaHeight = 60
+            // Linear barcodes keep their standard quiet zone (about 10 modules each side): scanners
+            // reject codes with less blank space, ITF being the strictest. Only the stacked PDF417
+            // takes a margin hint (in pixels).
+            val hints = buildMap<EncodeHintType, Any> {
+                put(EncodeHintType.CHARACTER_SET, "UTF-8")
+                if (format == BarcodeFormat.PDF_417) put(EncodeHintType.MARGIN, 10)
+            }
+            val bitMatrix = MultiFormatWriter().encode(content, format, width, height, hints)
+            // Use the real size: a stacked symbol may come back rotated or scaled
+            val matrixWidth = bitMatrix.width
+            val matrixHeight = bitMatrix.height
+            val textAreaHeight = if (showText) 60 else 0
             val verticalPadding = 60
             val horizontalPadding = 60
-            val finalWidth = width + (horizontalPadding * 2)
-            val finalHeight = height + textAreaHeight + (verticalPadding * 2)
-            val bitMatrix = writer.encode(content, BarcodeFormat.CODE_128, width, height)
+            val finalWidth = matrixWidth + (horizontalPadding * 2)
+            val finalHeight = matrixHeight + textAreaHeight + (verticalPadding * 2)
             val bitmap = createBitmap(finalWidth, finalHeight, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             drawBackground(canvas, finalWidth.toFloat(), finalHeight.toFloat(), backgroundColor, frameType)
@@ -203,21 +218,23 @@ object QrGenerator {
                 val rect = RectF(borderMargin, borderMargin, finalWidth - borderMargin, finalHeight - borderMargin)
                 drawGenericFrame(canvas, rect, frameType, frameColor, finalHeight.toFloat())
             }
-            for (x in 0 until width) {
-                for (y in 0 until height) {
+            for (x in 0 until matrixWidth) {
+                for (y in 0 until matrixHeight) {
                     if (bitMatrix.get(x, y)) {
                         bitmap[x + horizontalPadding, y + verticalPadding] = foregroundColor
                     }
                 }
             }
-            val textPaint = Paint().apply {
-                color = foregroundColor
-                textSize = 35f
-                isAntiAlias = true
-                textAlign = Paint.Align.CENTER
-                typeface = Typeface.MONOSPACE
+            if (showText) {
+                val textPaint = Paint().apply {
+                    color = foregroundColor
+                    textSize = 35f
+                    isAntiAlias = true
+                    textAlign = Paint.Align.CENTER
+                    typeface = Typeface.MONOSPACE
+                }
+                canvas.drawText(content, (finalWidth / 2).toFloat(), (verticalPadding + matrixHeight + 50).toFloat(), textPaint)
             }
-            canvas.drawText(content, (finalWidth / 2).toFloat(), (verticalPadding + height + 50).toFloat(), textPaint)
             bitmap
         } catch (e: Exception) {
             e.printStackTrace()

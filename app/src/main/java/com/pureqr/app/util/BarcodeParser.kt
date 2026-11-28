@@ -2,6 +2,9 @@ package com.pureqr.app.util
 
 import com.google.mlkit.vision.barcode.common.Barcode
 import android.net.Uri
+import com.pureqr.app.model.BarcodeData
+import com.pureqr.app.model.BarcodeKind
+import com.pureqr.app.model.BarcodeShape
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.EmailData
 import com.pureqr.app.model.EventData
@@ -15,15 +18,28 @@ object BarcodeParser {
 
     fun parseHistoryItem(item: HistoryItem): Pair<QrType, Any>? {
         if (item.type == QrType.BARCODE) {
-            return QrType.BARCODE to item.content
+            val kind = item.format?.let { runCatching { BarcodeKind.valueOf(it) }.getOrNull() } ?: BarcodeKind.CODE_128
+            return QrType.BARCODE to BarcodeData(item.content, kind)
         }
         return parseContent(item.content)
     }
 
     fun parseBarcode(barcode: Barcode): Pair<QrType, Any>? {
-        // First check if it's a 1D Barcode format
-        if (is1DBarcode(barcode.format)) {
-            return QrType.BARCODE to (barcode.rawValue ?: "")
+        val raw = barcode.rawValue ?: ""
+        val kind = BarcodeKind.fromMlKitFormat(barcode.format)
+
+        // 1D barcodes (and the ones we cannot generate) are kept as barcodes with their format
+        if (kind != null && kind.shape == BarcodeShape.BARS) {
+            return QrType.BARCODE to BarcodeData(raw, kind)
+        }
+        if (kind == null && is1DBarcode(barcode.format)) {
+            return QrType.BARCODE to BarcodeData(raw)
+        }
+        // 2D symbols other than QR: a link, Wi-Fi or contact inside is shown as such, the rest as a barcode
+        if (kind != null) {
+            val structured = parseContent(raw)
+            return if (structured != null && structured.first != QrType.TEXT) structured
+            else QrType.BARCODE to BarcodeData(raw, kind)
         }
 
         return when (barcode.valueType) {

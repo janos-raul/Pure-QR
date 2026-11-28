@@ -185,7 +185,8 @@ fun PureQRApp(
                             HistoryItem(
                                 content = content,
                                 type = result.first,
-                                isGenerated = false
+                                isGenerated = false,
+                                format = (result.second as? com.pureqr.app.model.BarcodeData)?.kind?.name
                             )
                         )
                         

@@ -245,7 +245,9 @@ fun HistoryItemCard(
                     }
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = item.type.label,
+                        text = item.type.label + (item.format?.let { f ->
+                            runCatching { " \u00B7 " + com.pureqr.app.model.BarcodeKind.valueOf(f).label }.getOrNull()
+                        } ?: ""),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )

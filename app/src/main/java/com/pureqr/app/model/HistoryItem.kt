@@ -8,5 +8,7 @@ data class HistoryItem(
     val type: QrType,
     val timestamp: Long = System.currentTimeMillis(),
     val isGenerated: Boolean = true, // true if generated, false if scanned
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    /** For barcodes: the [BarcodeKind] name, so the right format opens again. */
+    val format: String? = null
 )

@@ -64,6 +64,8 @@ import com.pureqr.app.R
 import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
+import com.pureqr.app.model.BarcodeKind
+import com.pureqr.app.model.BarcodeShape
 import com.pureqr.app.util.EventDates
 import com.pureqr.app.util.LogoPreset
 import com.pureqr.app.viewmodel.LogoChoice
@@ -213,7 +215,7 @@ fun GeneratorScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                QrPreviewCard(uiState.qrBitmap, type)
+                QrPreviewCard(uiState.qrBitmap, type, uiState.barcodeFormat)
                 SpacerPadding(24)
                 QrActionButtons(
                     uiState = uiState,
@@ -244,7 +246,7 @@ fun GeneratorScreen(
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    QrPreviewCard(uiState.qrBitmap, type)
+                    QrPreviewCard(uiState.qrBitmap, type, uiState.barcodeFormat)
                     SpacerPadding(24)
                     inputSection(Modifier)
                     SpacerPadding(32)
@@ -456,8 +458,9 @@ private fun ExportChip(
 }
 
 @Composable
-fun QrPreviewCard(bitmap: Bitmap?, type: QrType) {
-    val isBarcode = type == QrType.BARCODE
+fun QrPreviewCard(bitmap: Bitmap?, type: QrType, barcodeKind: BarcodeKind = BarcodeKind.CODE_128) {
+    // Stripes and stacked symbols are wide; Data Matrix and Aztec are square like a QR code
+    val isBarcode = type == QrType.BARCODE && barcodeKind.shape != BarcodeShape.SQUARE
 
     Surface(
         modifier = Modifier.padding(8.dp),
@@ -1255,22 +1258,62 @@ fun QrInputFields(
                 )
             }
             QrType.BARCODE -> {
+                val kind = uiState.barcodeFormat
+                val result = kind.check(uiState.barcodeContent)
+
+                Text("Format", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                BarcodeFormatChips(selected = kind, onSelected = { viewModel.setBarcodeFormat(it) })
+                SpacerPadding(16)
+
                 OutlinedTextField(
                     value = uiState.barcodeContent,
-                    onValueChange = { 
-                        if (it.length <= 48) viewModel.updateBarcode(it) 
-                    },
+                    onValueChange = { viewModel.updateBarcode(it) },
                     label = { Text("Barcode Content") },
-                    placeholder = { Text("Up to 48 characters") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true,
+                    isError = result.isError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = if (kind.digitsOnly) KeyboardType.Number else KeyboardType.Text
+                    ),
                     supportingText = {
-                        Text("${uiState.barcodeContent.length}/48")
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(result.message ?: kind.hint, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(8.dp))
+                            Text("${uiState.barcodeContent.length}/${kind.maxLength}")
+                        }
                     }
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BarcodeFormatChips(selected: BarcodeKind, onSelected: (BarcodeKind) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("Linear" to BarcodeKind.entries.filter { !it.is2D }, "2D" to BarcodeKind.entries.filter { it.is2D })
+            .forEach { (title, kinds) ->
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    kinds.forEach { kind ->
+                        FilterChip(
+                            selected = kind == selected,
+                            onClick = { onSelected(kind) },
+                            label = { Text(kind.label) }
+                        )
+                    }
+                }
+            }
     }
 }
 
@@ -1308,7 +1351,7 @@ internal fun qrTitle(type: QrType, state: GeneratorUiState): String = when (type
     QrType.LOCATION -> "Location: ${state.locationData.latitude}, ${state.locationData.longitude}"
     QrType.EVENT -> "Event: ${state.eventData.title}"
     QrType.CRYPTO -> "Crypto Address"
-    QrType.BARCODE -> "Barcode: ${state.barcodeContent}"
+    QrType.BARCODE -> "${state.barcodeFormat.label}: ${state.barcodeContent}"
 }
 
 internal fun qrFilePrefix(type: QrType): String = when (type) {

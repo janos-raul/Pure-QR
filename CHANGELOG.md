@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **SVG export** (vector) of the code in your chosen colors. Frames and logos are only part of PNG and PDF exports.
 - **History:** search, favorites (pinned, kept when clearing history and when the 100-item limit is reached) and a Favorite column in the CSV and JSON exports.
 - **Home screen shortcuts** (Scan, History) and a one-tap **scan widget**.
+- **More barcode formats:** EAN-13, UPC-A, EAN-8, Code 39, ITF, Data Matrix, Aztec and PDF417 next to Code 128, chosen inside the Barcode screen (Linear and 2D groups). Each format checks what you type, adds the check digit for EAN and UPC, and a scanned barcode opens in its own format. History and the SVG export keep the format too.
 - **Ready-made center logos:** Link, Location, Email, Phone, Chat, Wi-Fi, Contact, Payment and Bitcoin, drawn on the device, plus a cross to remove the logo.
 - **Payload Inspector:** many more checks, all offline. Look-alike and mixed-alphabet domains, `user@host` tricks, raw IP addresses, link shorteners, risky domain endings, brand impersonation, hidden redirects and unencrypted links; apps, installers, archives and macro documents by real file type; `javascript:` and `data:` links; phone service codes and premium short-code SMS; payment requests and 2FA secrets; open, WEP and hidden Wi-Fi; invisible or text-reversing characters.
 

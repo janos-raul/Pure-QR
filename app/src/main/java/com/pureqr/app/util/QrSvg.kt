@@ -3,7 +3,9 @@ package com.pureqr.app.util
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.common.BitMatrix
-import com.google.zxing.oned.Code128Writer
+import com.google.zxing.MultiFormatWriter
+import com.pureqr.app.model.BarcodeKind
+import com.pureqr.app.model.BarcodeShape
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import java.util.Locale
@@ -14,10 +16,15 @@ import java.util.Locale
  */
 object QrSvg {
 
-    fun generate(content: String, isBarcode: Boolean, foreground: Int, background: Int): String? {
+    /** [kind] is the barcode format, or null for a QR code. */
+    fun generate(content: String, kind: BarcodeKind?, foreground: Int, background: Int): String? {
         if (content.isEmpty()) return null
         return try {
-            if (isBarcode) barcode(content, foreground, background) else qr(content, foreground, background)
+            when {
+                kind == null -> qr(content, foreground, background)
+                kind.shape == BarcodeShape.BARS -> barcode(content, kind.format, foreground, background)
+                else -> matrix(content, kind.format, foreground, background)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -48,8 +55,28 @@ object QrSvg {
         return svg(matrix.width, matrix.height, fg, bg, path.toString())
     }
 
-    private fun barcode(content: String, fg: Int, bg: Int): String {
-        val matrix: BitMatrix = Code128Writer().encode(content, BarcodeFormat.CODE_128, 1, 1)
+    /** 2D symbols (Data Matrix, Aztec, PDF417): one square per module, like the QR code. */
+    private fun matrix(content: String, format: BarcodeFormat, fg: Int, bg: Int): String {
+        val hints = mapOf(EncodeHintType.MARGIN to 4, EncodeHintType.CHARACTER_SET to "UTF-8")
+        val matrix = MultiFormatWriter().encode(content, format, 1, 1, hints)
+        val path = StringBuilder()
+        for (y in 0 until matrix.height) {
+            var x = 0
+            while (x < matrix.width) {
+                if (matrix.get(x, y)) {
+                    val start = x
+                    while (x < matrix.width && matrix.get(x, y)) x++
+                    path.append("M$start ${y}h${x - start}v1h-${x - start}z")
+                } else {
+                    x++
+                }
+            }
+        }
+        return svg(matrix.width, matrix.height, fg, bg, path.toString())
+    }
+
+    private fun barcode(content: String, format: BarcodeFormat, fg: Int, bg: Int): String {
+        val matrix: BitMatrix = MultiFormatWriter().encode(content, format, 1, 1)
         val quiet = 10
         val width = matrix.width + quiet * 2
         val height = maxOf(30, width / 3)
