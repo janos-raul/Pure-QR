@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -42,10 +44,21 @@ import com.pureqr.app.viewmodel.SettingsViewModel
 import com.pureqr.app.viewmodel.ThemeMode
 
 class MainActivity : ComponentActivity() {
+
+    companion object {
+        const val ACTION_SCAN = "com.pureqr.app.action.SCAN"
+        const val ACTION_HISTORY = "com.pureqr.app.action.HISTORY"
+    }
+
+    // Set for a fresh launch and for onNewIntent; cleared once handled, so rotating the
+    // screen does not replay the shortcut or share that started the activity.
+    private var pendingIntent by mutableStateOf<Intent?>(null)
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     @ExperimentalGetImage
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) pendingIntent = intent
         enableEdgeToEdge()
         setContent {
             val settingsViewModel: SettingsViewModel = viewModel()
@@ -80,8 +93,11 @@ class MainActivity : ComponentActivity() {
             }
 
             // Handle incoming share intent
-            LaunchedEffect(intent) {
-                handleIntent(intent, generatorViewModel, navController)
+            LaunchedEffect(pendingIntent) {
+                pendingIntent?.let {
+                    handleIntent(it, generatorViewModel, navController)
+                    pendingIntent = null
+                }
             }
         }
     }
@@ -89,6 +105,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        pendingIntent = intent
     }
 
     private fun handleIntent(
@@ -96,6 +113,16 @@ class MainActivity : ComponentActivity() {
         viewModel: GeneratorViewModel,
         navController: NavHostController
     ) {
+        when (intent.action) {
+            ACTION_SCAN -> {
+                navController.navigate("scanner") { popUpTo("home") }
+                return
+            }
+            ACTION_HISTORY -> {
+                navController.navigate("history") { popUpTo("home") }
+                return
+            }
+        }
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             intent.getStringExtra(Intent.EXTRA_TEXT)?.let { sharedText ->
                 val type = if (sharedText.startsWith("http")) QrType.URL else QrType.TEXT

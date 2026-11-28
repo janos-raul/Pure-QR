@@ -11,4 +11,10 @@
     <string name="qr_preview">QR Code Preview</string>
     <string name="enter_text">Enter Text</string>
     <string name="enter_url">Enter URL</string>
+    <string name="shortcut_scan_short">Scan</string>
+    <string name="shortcut_scan_long">Scan a QR code</string>
+    <string name="shortcut_history_short">History</string>
+    <string name="shortcut_history_long">Open history</string>
+    <string name="widget_scan_label">Scan</string>
+    <string name="widget_scan_description">One tap to open the QR scanner</string>
 </resources>
