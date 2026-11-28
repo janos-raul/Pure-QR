@@ -14,6 +14,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,11 +31,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.CropOriginal
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
+
+
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
@@ -358,27 +360,31 @@ fun QrActionButtons(
     uiState: GeneratorUiState,
     onExport: (ExportType) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val enabled = uiState.qrBitmap != null
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Button(
                 onClick = { onExport(ExportType.SAVE_PNG) },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
-                enabled = uiState.qrBitmap != null
+                modifier = Modifier.weight(1f).height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                enabled = enabled
             ) {
                 Icon(Icons.Default.Save, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.save_png))
             }
 
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = { onExport(ExportType.SHARE) },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp),
-                enabled = uiState.qrBitmap != null
+                modifier = Modifier.weight(1f).height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                enabled = enabled
             ) {
                 Icon(Icons.Default.Share, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -386,82 +392,88 @@ fun QrActionButtons(
             }
         }
 
-        Button(
-            onClick = { onExport(ExportType.PDF) },
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-            enabled = uiState.qrBitmap != null
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(Icons.Default.PictureAsPdf, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.export_pdf))
+            ExportChip("PDF", Icons.Default.PictureAsPdf, enabled, Modifier.weight(1f)) { onExport(ExportType.PDF) }
+            ExportChip("SVG", Icons.Default.Image, enabled, Modifier.weight(1f)) { onExport(ExportType.SVG) }
+            ExportChip("Print", Icons.Default.Print, enabled, Modifier.weight(1f)) { onExport(ExportType.PRINT) }
         }
+    }
+}
 
-        OutlinedButton(
-            onClick = { onExport(ExportType.SVG) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            enabled = uiState.qrBitmap != null
-        ) {
-            Icon(Icons.Default.Image, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Save as SVG (vector)")
-        }
-
-        OutlinedButton(
-            onClick = { onExport(ExportType.PRINT) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            enabled = uiState.qrBitmap != null
-        ) {
-            Icon(Icons.Default.Print, contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Print QR Code")
-        }
+@Composable
+private fun ExportChip(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.height(44.dp),
+        shape = RoundedCornerShape(14.dp),
+        enabled = enabled,
+        contentPadding = PaddingValues(horizontal = 8.dp)
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(label)
     }
 }
 
 @Composable
 fun QrPreviewCard(bitmap: Bitmap?, type: QrType) {
     val isBarcode = type == QrType.BARCODE
-    
-    Box(
-        modifier = Modifier
-            .padding(8.dp)
-            .background(Color.White, RoundedCornerShape(24.dp))
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        val targetModifier = if (isBarcode) {
-            Modifier.fillMaxWidth().height(280.dp)
-        } else {
-            Modifier.size(280.dp)
-        }
 
+    Surface(
+        modifier = Modifier.padding(8.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = Color.White,
+        shadowElevation = 6.dp
+    ) {
         Box(
-            modifier = targetModifier,
+            modifier = Modifier.padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = stringResource(R.string.qr_preview),
-                    modifier = Modifier.fillMaxSize()
-                )
+            val targetModifier = if (isBarcode) {
+                Modifier.fillMaxWidth().height(280.dp)
             } else {
-                Card(
-                    modifier = Modifier.fillMaxSize(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(R.string.start_typing),
-                            color = Color.Gray,
-                            style = MaterialTheme.typography.bodyMedium
+                Modifier.size(280.dp)
+            }
+
+            Box(
+                modifier = targetModifier,
+                contentAlignment = Alignment.Center
+            ) {
+                Crossfade(targetState = bitmap, label = "qr-preview") { shown ->
+                    if (shown != null) {
+                        Image(
+                            bitmap = shown.asImageBitmap(),
+                            contentDescription = stringResource(R.string.qr_preview),
+                            modifier = Modifier.fillMaxSize()
                         )
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                Icons.Default.QrCode,
+                                contentDescription = null,
+                                modifier = Modifier.size(64.dp),
+                                tint = Color.LightGray
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                stringResource(R.string.start_typing),
+                                color = Color.Gray,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                 }
             }
@@ -469,7 +481,6 @@ fun QrPreviewCard(bitmap: Bitmap?, type: QrType) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScannedUrlsSection(
     urls: List<String>,
@@ -528,91 +539,84 @@ fun QrCustomizationSection(
     uiState: GeneratorUiState,
     viewModel: GeneratorViewModel
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val logoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         uri?.let { viewModel.setLogo(context, it) }
     }
-    
+
+    val hasLogoTab = uiState.qrType != QrType.BARCODE
+    val tabs = if (hasLogoTab) listOf("Colors", "Frame", "Logo") else listOf("Colors", "Frame")
+    var selectedTab by remember { mutableIntStateOf(0) }
+    if (selectedTab >= tabs.size) selectedTab = 0
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         )
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { expanded = !expanded }
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.ColorLens,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = "Customize Colors & Styles",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Show less" else "Show more"
+                    Icons.Default.ColorLens,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = "Style",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            AnimatedVisibility(
-                visible = expanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Column(
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    FrameSelection(
-                        selectedFrame = uiState.frameType,
-                        onFrameSelected = { viewModel.updateFrameType(it) }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                tabs.forEachIndexed { index, title ->
+                    FilterChip(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        label = { Text(title) }
                     )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
 
-                    if (uiState.frameType != QrFrame.NONE) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                when (tabs[selectedTab]) {
+                    "Colors" -> {
                         ColorSelection(
-                            title = "Frame Color",
-                            selectedColor = uiState.frameColor,
-                            onColorSelected = { viewModel.updateFrameColor(it) }
+                            title = "Foreground Color",
+                            selectedColor = uiState.foregroundColor,
+                            onColorSelected = { viewModel.updateForegroundColor(it) }
+                        )
+                        ColorSelection(
+                            title = "Background Color",
+                            selectedColor = uiState.backgroundColor,
+                            onColorSelected = { viewModel.updateBackgroundColor(it) },
+                            isBackground = true
                         )
                     }
-
-                    ColorSelection(
-                        title = "Foreground Color",
-                        selectedColor = uiState.foregroundColor,
-                        onColorSelected = { viewModel.updateForegroundColor(it) }
-                    )
-
-                    ColorSelection(
-                        title = "Background Color",
-                        selectedColor = uiState.backgroundColor,
-                        onColorSelected = { viewModel.updateBackgroundColor(it) },
-                        isBackground = true
-                    )
-
-                    if (uiState.qrType != QrType.BARCODE) {
-                        LogoSelection(
-                            logo = uiState.logoBitmap,
-                            onPick = { logoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                            onRemove = { viewModel.clearLogo() }
+                    "Frame" -> {
+                        FrameSelection(
+                            selectedFrame = uiState.frameType,
+                            onFrameSelected = { viewModel.updateFrameType(it) }
                         )
+                        if (uiState.frameType != QrFrame.NONE) {
+                            ColorSelection(
+                                title = "Frame Color",
+                                selectedColor = uiState.frameColor,
+                                onColorSelected = { viewModel.updateFrameColor(it) }
+                            )
+                        }
                     }
+                    else -> LogoSelection(
+                        logo = uiState.logoBitmap,
+                        onPick = { logoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        onRemove = { viewModel.clearLogo() }
+                    )
                 }
             }
         }
