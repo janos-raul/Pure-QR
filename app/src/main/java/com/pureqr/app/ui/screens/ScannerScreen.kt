@@ -10,7 +10,9 @@ import android.os.Vibrator
 import android.util.Size
 import android.view.ScaleGestureDetector
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
@@ -126,6 +128,37 @@ fun ScannerScreen(
         launcher.launch(Manifest.permission.CAMERA)
     }
 
+    // Decode a code from a picture (screenshot, photo). The photo picker needs no storage permission
+    // and the image never leaves the device.
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val image = InputImage.fromFilePath(context, uri)
+                val imageScanner = BarcodeScanning.getClient(
+                    BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build()
+                )
+                imageScanner.process(image)
+                    .addOnSuccessListener { barcodes ->
+                        if (barcodes.isEmpty()) {
+                            Toast.makeText(context, "No QR code or barcode found in this image", Toast.LENGTH_LONG).show()
+                        } else {
+                            lastScannedBarcode = barcodes[0]
+                            detectedBarcodes = barcodes.take(10)
+                            selectedTab = 1
+                        }
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(context, "Could not read this image", Toast.LENGTH_LONG).show()
+                    }
+                    .addOnCompleteListener { imageScanner.close() }
+            } catch (_: Exception) {
+                Toast.makeText(context, "Could not read this image", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     LaunchedEffect(isFlashOn) {
         cameraControl.value?.enableTorch(isFlashOn)
     }
@@ -140,6 +173,13 @@ fun ScannerScreen(
                     }
                 },
                 actions = {
+                    if (selectedTab == 0) {
+                        IconButton(onClick = {
+                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }) {
+                            Icon(Icons.Filled.Image, contentDescription = "Scan from image")
+                        }
+                    }
                     if (selectedTab == 0 && hasCameraPermission) {
                         IconButton(onClick = { isFlashOn = !isFlashOn }) {
                             Icon(
