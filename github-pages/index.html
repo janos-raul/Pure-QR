@@ -4,24 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pure-QR | Privacy-First QR Scanner & Generator</title>
+    <title>Pure-QR | Private QR & Barcode Scanner and Generator for Android</title>
     <meta name="description"
-        content="Minimalist, 100% offline Android application for generating and scanning QR codes and barcodes.">
-    <!-- Basic OG tags (required for Discord/Twitter/Facebook) -->
-    <meta property="og:title" content="Pure-QR | Privacy-First QR Scanner & Generator" />
-    <meta property="og:description"
-        content="Minimalist, 100% offline Android application for generating and scanning QR codes and barcodes." />
-    <meta property="og:image"
-        content="https://raw.githubusercontent.com/janos-raul/Pure-QR/main/github-pages/web_assets/og_image.png" />
+        content="Scan, create and check QR codes and barcodes on Android. Built-in scam and phishing checks, 100% offline, no tracking and no internet permission.">
+    <link rel="canonical" href="https://pure-qr.eu/" />
+    <meta name="theme-color" content="#4f46e5" />
+    <!-- Open Graph (Discord, Facebook, Telegram, LinkedIn) -->
+    <meta property="og:site_name" content="Pure-QR" />
+    <meta property="og:title" content="Pure-QR | Private QR & Barcode Scanner and Generator" />
+    <meta property="og:description" content="Scan, create and check QR codes and barcodes on Android. Built-in scam and phishing checks, 100% offline, no tracking and no internet permission." />
+    <meta property="og:image" content="https://pure-qr.eu/web_assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Pure-QR: Scan. Create. Stay private. The home screen and the Payload Inspector on two phones." />
     <meta property="og:url" content="https://pure-qr.eu/" />
     <meta property="og:type" content="website" />
 
-    <!-- Twitter/X card (also used by some other platforms) -->
+    <!-- Twitter/X card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Pure-QR | Privacy-First QR Scanner & Generator" />
-    <meta name="twitter:description"
-        content="Minimalist, 100% offline Android application for generating and scanning QR codes and barcodes." />
-    <meta name="twitter:image" content="https://raw.githubusercontent.com/janos-raul/Pure-QR/main/github-pages/web_assets/og_image.png" />
+    <meta name="twitter:title" content="Pure-QR | Private QR & Barcode Scanner and Generator" />
+    <meta name="twitter:description" content="Scan, create and check QR codes and barcodes on Android. Built-in scam and phishing checks, 100% offline, no tracking and no internet permission." />
+    <meta name="twitter:image" content="https://pure-qr.eu/web_assets/og-image.png" />
     <link rel="icon" type="image/png" href="web_assets/favicon.png">
     <script src="https://cdn.tailwindcss.com/3.4.1"></script>
     <script src="https://unpkg.com/lucide@0.363.0"></script>
@@ -62,8 +65,10 @@
                 </a>
                 <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
                     <a href="#features" class="hover:text-indigo-600 transition-colors">Features</a>
+                    <a href="#inspector" class="hover:text-indigo-600 transition-colors">Inspector</a>
                     <a href="#privacy" class="hover:text-indigo-600 transition-colors">Privacy</a>
                     <a href="#usage" class="hover:text-indigo-600 transition-colors">Usage</a>
+                    <a href="#faq" class="hover:text-indigo-600 transition-colors">FAQ</a>
                     <a href="privacy.html" class="hover:text-indigo-600 transition-colors">Policy</a>
                     <a href="terms/" class="hover:text-indigo-600 transition-colors">Terms</a>
                     <a href="https://github.com/janos-raul/pure-qr"
@@ -95,8 +100,8 @@
                         <span class="gradient-text">Without Compromise.</span>
                     </h1>
                     <p class="text-lg text-slate-600 mb-10 max-w-2xl mx-auto lg:mx-0">
-                        Pure-QR is a minimalist Android app designed for speed and safety. All data stays on your
-                        device—no internet, no tracking, just utility.
+                        Pure-QR scans, creates and checks QR codes and barcodes. Built-in scam checks, all on your
+                        device&mdash;no internet, no tracking, just utility.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                         <a href="https://play.google.com/store/apps/details?id=com.pureqr.app"
@@ -112,7 +117,7 @@
                 </div>
                 <div class="mt-16 lg:mt-0 relative flex justify-center">
                     <div class="absolute inset-0 bg-indigo-200 rounded-full blur-3xl opacity-20 scale-150"></div>
-                    <img src="web_assets/featured-v1.3.png" alt="Pure-QR Showcase"
+                    <img src="web_assets/hero-1.5.png" alt="Pure-QR on three phones: the home screen, a High risk Payload Inspector result and a QR code with a center logo" width="1200" height="800"
                         class="relative rounded-3xl shadow-2xl w-full max-w-xl transform lg:rotate-2 hover:rotate-0 transition-transform duration-500">
                 </div>
             </div>
@@ -123,103 +128,58 @@
     <section id="features" class="py-24 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-20">
-                <h2 class="text-3xl font-bold mb-4">Powerful Features</h2>
-                <div class="h-1.5 w-20 bg-indigo-600 mx-auto rounded-full"></div>
+                <h2 class="text-3xl font-bold mb-4">Everything you need, nothing you don&rsquo;t</h2>
+                <div class="h-1.5 w-20 bg-indigo-600 mx-auto rounded-full mb-6"></div>
+                <p class="text-slate-600 max-w-2xl mx-auto">A scanner, a generator and a security check in one small app, with no account, no ads and no internet connection.</p>
             </div>
-
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- Scanner -->
-                <div
-                    class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group">
-                    <div
-                        class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="scan" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-3">Smart Scanner</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed">
-                        Auto-zoom and payload inspection for URLs, WiFi, and contacts with real-time feedback.
-                    </p>
-                </div>
-
-                <!-- Generator -->
-                <div
-                    class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group">
-                    <div
-                        class="w-12 h-12 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="pen-tool" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-3">Advanced Generator</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed">
-                        Create custom codes for text, links, WiFi, contacts, email, SMS, locations, calendar events, and even crypto addresses offline.
-                    </p>
-                </div>
-
-                <!-- Customization -->
-                <div
-                    class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group">
-                    <div
-                        class="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="palette" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-3">Deep Branding</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed">
-                        Customize foreground, background, and frame styles. Add logos to your QR codes.
-                    </p>
-                </div>
-
-                <!-- Integration -->
-                <div
-                    class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group">
-                    <div
-                        class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="share-2" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-xl font-bold mb-3">System Ready</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed">
-                        Export as PNG, PDF or SVG. Generate codes directly via the Android Share menu.
-                    </p>
-                </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+<div class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group"><div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform"><i data-lucide="scan" class="w-6 h-6"></i></div><h3 class="text-xl font-bold mb-3">Smart Scanner</h3><p class="text-slate-600 text-sm leading-relaxed">Auto-zoom, tap-to-zoom and a box on the code you pick, even with several in view. Raise the camera resolution to read small or thin codes, or scan a screenshot or photo.</p></div>
+<div class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group"><div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform"><i data-lucide="shield-alert" class="w-6 h-6"></i></div><h3 class="text-xl font-bold mb-3">Scam Checks</h3><p class="text-slate-600 text-sm leading-relaxed">Every scan gets a risk level and a list of what was found: look-alike domains, hidden redirects, raw IP addresses, risky files and more. All offline.</p></div>
+<div class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group"><div class="w-12 h-12 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform"><i data-lucide="pen-tool" class="w-6 h-6"></i></div><h3 class="text-xl font-bold mb-3">Advanced Generator</h3><p class="text-slate-600 text-sm leading-relaxed">Text, links, WiFi, contacts, email, SMS, phone numbers, locations, calendar events and crypto addresses. Nothing is sent anywhere.</p></div>
+<div class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group"><div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform"><i data-lucide="barcode" class="w-6 h-6"></i></div><h3 class="text-xl font-bold mb-3">Nine Barcode Formats</h3><p class="text-slate-600 text-sm leading-relaxed">Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF, Data Matrix, Aztec and PDF417, with check digits added for you.</p></div>
+<div class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group"><div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform"><i data-lucide="palette" class="w-6 h-6"></i></div><h3 class="text-xl font-bold mb-3">Deep Branding</h3><p class="text-slate-600 text-sm leading-relaxed">Your colors, four frame styles and a ready-made or custom logo in the middle of the code.</p></div>
+<div class="p-8 rounded-3xl border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/30 transition-all group"><div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform"><i data-lucide="history" class="w-6 h-6"></i></div><h3 class="text-xl font-bold mb-3">History &amp; Export</h3><p class="text-slate-600 text-sm leading-relaxed">Search and pin favorites. Export codes as PNG, PDF or SVG, your history as CSV or JSON, or open the scanner from a home screen widget.</p></div>
             </div>
         </div>
     </section>
+
+<section id="inspector" class="py-24 hero-pattern"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid lg:grid-cols-2 gap-16 items-center"><div class=""><div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-5 bg-red-100 text-red-700">Payload Inspector</div><h2 class="text-3xl sm:text-4xl font-bold mb-5 leading-tight">Know what&rsquo;s inside <span class="text-indigo-600">before you open it.</span></h2><p class="text-slate-600 text-lg mb-8 leading-relaxed">A QR code is just text, and that text can lie. Pure-QR reads it first and tells you what it found, so you decide. It never opens the link and never looks anything up online.</p><ul class="space-y-3 mb-8"><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Spots look-alike and mixed-alphabet domains, <code>user@host</code> tricks, raw IP addresses, link shorteners, risky domain endings and brands being imitated</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Recognises apps, installers, archives and macro documents by their real file type, not by what the link claims</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Flags <code>javascript:</code> and <code>data:</code> links, phone service codes, premium-rate SMS, payment requests and 2FA secrets</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Warns about open, WEP and hidden WiFi, and about invisible or text-reversing characters</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Shows tracking parameters such as UTM and fbclid, so you can see them before you tap</span></li></ul><div class="rounded-2xl bg-white border border-slate-200 p-6 mb-8"><p class="font-bold mb-4">Four risk levels</p><ul class="space-y-4"><li class="flex items-start gap-3"><span class="mt-1.5 w-3 h-3 rounded-full shrink-0" style="background:#81C784"></span><span><b class="text-slate-900">Low risk</b><br><span class="text-slate-500 text-sm">Nothing suspicious was found.</span></span></li><li class="flex items-start gap-3"><span class="mt-1.5 w-3 h-3 rounded-full shrink-0" style="background:#64B5F6"></span><span><b class="text-slate-900">Worth a look</b><br><span class="text-slate-500 text-sm">Harmless, but there are details to know about, such as trackers.</span></span></li><li class="flex items-start gap-3"><span class="mt-1.5 w-3 h-3 rounded-full shrink-0" style="background:#FFB74D"></span><span><b class="text-slate-900">Use caution</b><br><span class="text-slate-500 text-sm">The code triggers an action or looks unusual. Check before you continue.</span></span></li><li class="flex items-start gap-3"><span class="mt-1.5 w-3 h-3 rounded-full shrink-0" style="background:#E57373"></span><span><b class="text-slate-900">High risk</b><br><span class="text-slate-500 text-sm">A known scam or attack technique. Do not open it unless you are sure.</span></span></li></ul></div><p class="text-sm font-semibold text-slate-500 mb-3">What it checks</p><div class="flex flex-wrap gap-2"><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-600">Links</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-600">Files</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-600">Calls &amp; texts</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-600">Payments &amp; accounts</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-600">WiFi</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-600">Hidden characters</span></div></div><div class=""><div class="flex justify-center"><img src="web_assets/shot-inspector.png" alt="A High risk result in the Payload Inspector with four findings" loading="lazy" class="w-60 sm:w-64 rounded-[2.2rem] shadow-2xl border-[6px] border-slate-900 "></div></div></div></div></section>
+
+<section id="codes" class="py-24 bg-white"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid lg:grid-cols-2 gap-16 items-center"><div class="lg:order-2 "><div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-5 bg-green-100 text-green-700">More than QR codes</div><h2 class="text-3xl sm:text-4xl font-bold mb-5 leading-tight">Eleven kinds of code, <span class="text-indigo-600">one tap away.</span></h2><p class="text-slate-600 text-lg mb-8 leading-relaxed">Pick a type from the home screen, fill in the form and the code builds as you type. Each form checks your input, so you do not end up with a code that does not work.</p><ul class="space-y-3 mb-8"><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span><b>Email, SMS and Phone:</b> a scan opens your own mail, messaging or dialer app with everything filled in. Pure-QR itself sends nothing</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span><b>Location:</b> a point on the map your maps app opens</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span><b>Calendar event:</b> title, start and end, place and notes, ready to add to your calendar</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span><b>Contact (vCard):</b> built from the details you type. The app never reads your phonebook</span></li></ul><div class="flex flex-wrap gap-2"><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Text</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Link</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">WiFi</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Contact (vCard)</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Email</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">SMS</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Phone</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Location</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Calendar event</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Crypto address</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Barcode</span></div></div><div class="lg:order-1 "><div class="relative flex justify-center items-start h-[34rem] sm:h-[36rem]"><div class="absolute left-1/2 -translate-x-[88%] top-8 -rotate-3"><img src="web_assets/shot-email.png" alt="The Email screen with a QR code and a filled-in form" loading="lazy" class="w-60 sm:w-64 rounded-[2.2rem] shadow-2xl border-[6px] border-slate-900 "></div><div class="absolute left-1/2 -translate-x-[12%] top-0 rotate-3 z-10"><img src="web_assets/shot-calendar.png" alt="The Calendar Event screen with a QR code and a filled-in form" loading="lazy" class="w-60 sm:w-64 rounded-[2.2rem] shadow-2xl border-[6px] border-slate-900 "></div></div></div></div></div></section>
+
+<section id="barcodes" class="py-24 hero-pattern"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid lg:grid-cols-2 gap-16 items-center"><div class=""><div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-5 bg-sky-100 text-sky-700">Barcodes</div><h2 class="text-3xl sm:text-4xl font-bold mb-5 leading-tight">For the shelf, the parcel <span class="text-indigo-600">and the warehouse.</span></h2><p class="text-slate-600 text-lg mb-8 leading-relaxed">Create the barcode you need and see it right away. Choose a format and Pure-QR tells you exactly what it expects.</p><ul class="space-y-3 mb-8"><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span><b>Linear:</b> Code 128, EAN-13, UPC-A, EAN-8, Code 39 and ITF</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span><b>2D:</b> Data Matrix, Aztec and PDF417</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>EAN and UPC check digits are added for you. Type 12 digits and get all 13</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>A scanned barcode opens in its own format, and History and SVG export keep the format too</span></li></ul><div class="flex flex-wrap gap-2"><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Code 128</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">EAN-13</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">UPC-A</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">EAN-8</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Code 39</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">ITF</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Data Matrix</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">Aztec</span><span class="px-3 py-1.5 rounded-full border text-sm font-medium bg-white border-slate-200 text-slate-700">PDF417</span></div></div><div class=""><div class="flex justify-center"><img src="web_assets/shot-barcode.png" alt="An EAN-13 barcode with the Linear and 2D format picker" loading="lazy" class="w-60 sm:w-64 rounded-[2.2rem] shadow-2xl border-[6px] border-slate-900 "></div></div></div></div></section>
+
+<section id="branding" class="py-24 bg-white"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid lg:grid-cols-2 gap-16 items-center"><div class="lg:order-2 "><div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-5 bg-orange-100 text-orange-700">Branding</div><h2 class="text-3xl sm:text-4xl font-bold mb-5 leading-tight">Make it look <span class="text-indigo-600">like yours.</span></h2><p class="text-slate-600 text-lg mb-8 leading-relaxed">Style a code in your own colors and put a logo in the middle. It all happens on your phone, with no online generator in between.</p><ul class="space-y-3 mb-8"><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Presets or any custom foreground, background and frame color</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Four frame styles: Rounded, Thick, Modern and Dotted</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Nine ready-made center logos: Link, Location, Email, Phone, Chat, WiFi, Contact, Payment and Bitcoin, or use any image of your own</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>The code stays scannable with a logo in the middle, and WiFi, Contact and Crypto codes get a fitting logo automatically</span></li></ul></div><div class="lg:order-1 "><div class="flex justify-center"><img src="web_assets/shot-logos.png" alt="A QR code with a purple link logo and the row of ready-made logo tiles" loading="lazy" class="w-60 sm:w-64 rounded-[2.2rem] shadow-2xl border-[6px] border-slate-900 "></div></div></div></div></section>
+
+<section id="history" class="py-24 hero-pattern"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid lg:grid-cols-2 gap-16 items-center"><div class=""><div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-5 bg-purple-100 text-purple-700">History</div><h2 class="text-3xl sm:text-4xl font-bold mb-5 leading-tight">Find that code <span class="text-indigo-600">again.</span></h2><p class="text-slate-600 text-lg mb-8 leading-relaxed">Everything you scan or create is kept on your device, so you can find it later. Nothing is uploaded.</p><ul class="space-y-3 mb-8"><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Search by content or type</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Star the ones you want to keep. Favorites survive Clear all and the 100-item limit</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Export all of it as CSV or JSON, with a Favorite column</span></li><li class="flex items-start gap-3 text-slate-600"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5"></i><span>Clear everything except your favorites in one tap</span></li></ul><div class="grid gap-3"><div class="rounded-2xl bg-white border border-slate-200 p-4 flex items-start gap-4"><div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="image" class="w-5 h-5"></i></div><div><b class="text-slate-900">Scan from image</b><p class="text-slate-500 text-sm leading-relaxed">Decode a screenshot or photo with the system photo picker.</p></div></div><div class="rounded-2xl bg-white border border-slate-200 p-4 flex items-start gap-4"><div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="camera" class="w-5 h-5"></i></div><div><b class="text-slate-900">Camera resolution</b><p class="text-slate-500 text-sm leading-relaxed">Standard, High or Maximum, for small or thin codes.</p></div></div><div class="rounded-2xl bg-white border border-slate-200 p-4 flex items-start gap-4"><div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="layout-grid" class="w-5 h-5"></i></div><div><b class="text-slate-900">Shortcuts &amp; widget</b><p class="text-slate-500 text-sm leading-relaxed">Open Scan or History from the home screen, or scan with one tap.</p></div></div></div></div><div class=""><div class="flex justify-center"><img src="web_assets/shot-history.png" alt="The History screen with search, a Starred filter and two favorites" loading="lazy" class="w-60 sm:w-64 rounded-[2.2rem] shadow-2xl border-[6px] border-slate-900 "></div></div></div></div></section>
 
     <!-- Privacy First -->
     <section id="privacy" class="py-24 bg-slate-900 text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="lg:flex lg:items-center lg:gap-20">
                 <div class="lg:w-1/2 mb-12 lg:mb-0">
-                    <div
-                        class="w-16 h-16 bg-indigo-600/20 text-indigo-400 rounded-3xl flex items-center justify-center mb-8">
+                    <div class="w-16 h-16 bg-indigo-600/20 text-indigo-400 rounded-3xl flex items-center justify-center mb-8">
                         <i data-lucide="shield-check" class="w-8 h-8"></i>
                     </div>
                     <h2 class="text-4xl font-bold mb-6">Privacy isn't a feature, <br /><span
                             class="text-indigo-400">it's our foundation.</span></h2>
                     <p class="text-slate-400 text-lg mb-8 leading-relaxed">
                         Most QR scanners send your data to remote servers for "analysis." Pure-QR does everything
-                        locally. No internet permission is even requested.
+                        locally. The app has no internet permission at all, so it could not send anything even if it tried.
                     </p>
                     <ul class="space-y-4">
-                        <li class="flex items-center gap-3 text-slate-300">
-                            <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-400"></i>
-                            100% Offline Processing
-                        </li>
-                        <li class="flex items-center gap-3 text-slate-300">
-                            <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-400"></i>
-                            No Analytics or Tracking
-                        </li>
-                        <li class="flex items-center gap-3 text-slate-300">
-                            <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-400"></i>
-                            Zero External SDKs for Ads
-                        </li>
+                        <li class="flex items-center gap-3 text-slate-300"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-400"></i>100% offline processing</li>
+                        <li class="flex items-center gap-3 text-slate-300"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-400"></i>No analytics, no tracking, no ads</li>
+                        <li class="flex items-center gap-3 text-slate-300"><i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-400"></i>Open source under the MIT license</li>
                     </ul>
+                    <a href="privacy.html" class="inline-flex items-center gap-2 mt-8 text-indigo-300 font-semibold hover:text-white transition-colors">Read the privacy policy <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
                 </div>
                 <div class="lg:w-1/2 bg-slate-800/50 p-8 rounded-3xl border border-slate-700">
-                    <h3 class="text-xl font-bold mb-4">Payload Inspector</h3>
-                    <p class="text-slate-400 text-sm mb-6">
-                        Automatically identify tracking parameters (UTM, affiliate IDs) before you open any link.
-                    </p>
-                    <img src="web_assets/settings_payload_inspector.png" alt="Payload Inspector"
-                        class="rounded-xl shadow-lg border border-slate-700 mx-auto max-w-xs">
+                    <h3 class="text-xl font-bold mb-2">What Pure-QR asks for</h3>
+                    <p class="text-slate-400 text-sm mb-6">One permission, and Android shows it to you.</p>
+                    <ul class="space-y-5">
+<li class="flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-slate-700/60 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="camera" class="w-5 h-5"></i></div><div><b>Camera</b><p class="text-slate-400 text-sm leading-relaxed">Only to scan, and only while the scanner is open.</p></div></li><li class="flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-slate-700/60 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="image-off" class="w-5 h-5"></i></div><div><b>Photos</b><p class="text-slate-400 text-sm leading-relaxed">Not requested. When you scan from an image, Android&rsquo;s photo picker hands over only the picture you choose.</p></div></li><li class="flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-slate-700/60 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="contact" class="w-5 h-5"></i></div><div><b>Contacts</b><p class="text-slate-400 text-sm leading-relaxed">Not requested. vCard codes are built from what you type.</p></div></li><li class="flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-slate-700/60 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="wifi-off" class="w-5 h-5"></i></div><div><b>Internet</b><p class="text-slate-400 text-sm leading-relaxed">Not requested. Android blocks all network access for the app, including from the libraries inside it.</p></div></li><li class="flex items-start gap-4"><div class="w-10 h-10 rounded-xl bg-slate-700/60 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="hard-drive" class="w-5 h-5"></i></div><div><b>Storage</b><p class="text-slate-400 text-sm leading-relaxed">Only on Android 9 and older, to save an image you export.</p></div></li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -232,45 +192,28 @@
                 <h2 class="text-3xl font-bold mb-4">How to use Pure-QR</h2>
                 <p class="text-slate-600">Simplicity in every step.</p>
             </div>
-
             <div class="grid md:grid-cols-3 gap-12">
-                <div class="text-center">
-                    <div class="mb-8 relative inline-block">
-                        <img src="web_assets/scanning_safe.png"
-                            class="w-56 mx-auto rounded-[2rem] shadow-xl border-4 border-white rotate-[-2deg]">
-                        <div
-                            class="absolute -top-4 -left-4 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">
-                            1</div>
-                    </div>
-                    <h4 class="font-bold text-xl mb-2">Point & Scan</h4>
-                    <p class="text-slate-600 text-sm">Open the app and point your camera at any code. It detects
-                        instantly.</p>
-                </div>
+<div class="text-center"><div class="mb-8 relative inline-block"><img src="web_assets/shot-home.png" alt="The Pure-QR home screen" loading="lazy" class="w-56 mx-auto rounded-[2rem] shadow-xl border-4 border-white rotate-[-2deg]"><div class="absolute -top-4 -left-4 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">1</div></div><h4 class="font-bold text-xl mb-2">Scan</h4><p class="text-slate-600 text-sm max-w-xs mx-auto">Tap Scan and point the camera at a code, or pick a screenshot or photo.</p></div><div class="text-center"><div class="mb-8 relative inline-block"><img src="web_assets/shot-inspector.png" alt="A Payload Inspector result" loading="lazy" class="w-56 mx-auto rounded-[2rem] shadow-xl border-4 border-white "><div class="absolute -top-4 -left-4 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">2</div></div><h4 class="font-bold text-xl mb-2">Check</h4><p class="text-slate-600 text-sm max-w-xs mx-auto">Read the risk level and what was found before you open or use anything.</p></div><div class="text-center"><div class="mb-8 relative inline-block"><img src="web_assets/shot-logos.png" alt="A QR code with a center logo" loading="lazy" class="w-56 mx-auto rounded-[2rem] shadow-xl border-4 border-white rotate-[2deg]"><div class="absolute -top-4 -left-4 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">3</div></div><h4 class="font-bold text-xl mb-2">Create &amp; share</h4><p class="text-slate-600 text-sm max-w-xs mx-auto">Pick a type, add colors, a frame or a logo, then export PNG, PDF or SVG.</p></div>
+            </div>
+        </div>
+    </section>
 
-                <div class="text-center">
-                    <div class="mb-8 relative inline-block">
-                        <img src="web_assets/payload_low_risk.png"
-                            class="w-56 mx-auto rounded-[2rem] shadow-xl border-4 border-white">
-                        <div
-                            class="absolute -top-4 -left-4 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">
-                            2</div>
-                    </div>
-                    <h4 class="font-bold text-xl mb-2">Inspect Payload</h4>
-                    <p class="text-slate-600 text-sm">Check the details of the QR code's content before interacting with
-                        it.</p>
-                </div>
-
-                <div class="text-center">
-                    <div class="mb-8 relative inline-block">
-                        <img src="web_assets/example_text_qr.png"
-                            class="w-56 mx-auto rounded-[2rem] shadow-xl border-4 border-white rotate-[2deg]">
-                        <div
-                            class="absolute -top-4 -left-4 w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-lg">
-                            3</div>
-                    </div>
-                    <h4 class="font-bold text-xl mb-2">Save & Share</h4>
-                    <p class="text-slate-600 text-sm">Export high-resolution images, scalable SVG or professional PDF documents.</p>
-                </div>
+    <!-- FAQ -->
+    <section id="faq" class="py-24 bg-white">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <h2 class="text-3xl font-bold mb-4">Questions, answered</h2>
+                <div class="h-1.5 w-20 bg-indigo-600 mx-auto rounded-full"></div>
+            </div>
+            <div class="space-y-4">
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Does Pure-QR need the internet?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">No. The app does not have the internet permission, so Android blocks all network access for it, including from the libraries inside it. Everything is analysed on your phone.</p></details>
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Does it read my contacts or my photos?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">No. It has no Contacts permission, and a contact (vCard) code is built from what you type. When you scan from an image, you choose a picture in Android&rsquo;s photo picker and the app only receives that one picture.</p></details>
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Does &ldquo;Low risk&rdquo; mean a code is safe?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">No. The checks are rules that run on your device and catch known tricks. Low risk means nothing suspicious was found, not that a code is guaranteed safe. When in doubt, do not open it.</p></details>
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Does it open or look up the links it checks?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">No. The Payload Inspector only reads the text inside the code. Because nothing is looked up online, it cannot know whether a website is on a blocklist today. That is the price of staying fully offline.</p></details>
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Which barcode formats does it support?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF, Data Matrix, Aztec and PDF417, next to QR codes. You can create all of them, and the scanner recognises them too.</p></details>
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Where is my history kept?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">Only inside the app on your phone. Pure-QR never uploads it. You can search it, pin favorites, export it as CSV or JSON, or clear it in Settings.</p></details>
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Which Android versions does it run on?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">Android 7.0 and newer.</p></details>
+<details class="group rounded-2xl border border-slate-200 bg-white p-6 open:shadow-md open:border-indigo-200 transition-all"><summary class="flex items-center justify-between gap-4 cursor-pointer font-bold text-lg list-none">Is it open source?<i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0 transition-transform group-open:rotate-180"></i></summary><p class="mt-4 text-slate-600 leading-relaxed">Yes. The source code is on <a href="https://github.com/janos-raul/pure-qr" class="text-indigo-600 font-medium hover:underline">GitHub</a> under the MIT license. See the <a href="https://github.com/janos-raul/Pure-QR/blob/main/CHANGELOG.md" class="text-indigo-600 font-medium hover:underline">changelog</a> for what changed in each version.</p></details>
             </div>
         </div>
     </section>
@@ -314,7 +257,7 @@
                         <li><a href="privacy.html" class="hover:text-indigo-600 transition-colors">Privacy Policy</a>
                         </li>
                         <li><a href="terms/" class="hover:text-indigo-600 transition-colors">Terms of Service</a></li>
-                        <li><a href="LICENSE.TXT" class="hover:text-indigo-600 transition-colors">License (MIT)</a></li>
+                        <li><a href="https://github.com/janos-raul/Pure-QR/blob/main/LICENSE" class="hover:text-indigo-600 transition-colors">License (MIT)</a></li>
                     </ul>
                 </div>
                 <div>
@@ -322,6 +265,7 @@
                     <ul class="space-y-4 text-slate-500 text-sm">
                         <li><a href="https://github.com/janos-raul/pure-qr"
                                 class="hover:text-indigo-600 transition-colors">GitHub Repository</a></li>
+                        <li><a href="https://github.com/janos-raul/Pure-QR/blob/main/CHANGELOG.md" class="hover:text-indigo-600 transition-colors">Changelog</a></li>
                         <li><button onclick="document.getElementById('contactModal').classList.remove('hidden')"
                                 class="hover:text-indigo-600 transition-colors">Contact Support</button>
                         </li>
@@ -332,7 +276,7 @@
                 class="mt-12 pt-8 border-t border-slate-50 text-slate-400 text-xs flex flex-col md:flex-row justify-between items-center gap-4">
                 <p>© 2026 Pure-QR. Open source under MIT.</p>
                 <div class="flex items-center gap-4">
-                    <span>Build with Tailwind & Lucide</span>
+                    <span>Built with Tailwind &amp; Lucide</span>
                 </div>
             </div>
         </div>
