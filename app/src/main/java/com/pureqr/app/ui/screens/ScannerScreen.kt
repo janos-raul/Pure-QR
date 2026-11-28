@@ -77,6 +77,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ScannerScreen(
     viewModel: ScannerViewModel = viewModel(),
+    analysisSize: Size = Size(1280, 720),
     onCodeScanned: (Barcode) -> Unit,
     onBack: () -> Unit,
     onWifiConnect: (String) -> Unit = {},
@@ -273,6 +274,7 @@ fun ScannerScreen(
                     scanner = scanner,
                     isFlashOn = viewModel.isFlashOn,
                     scanSucceeded = viewModel.scanSucceeded,
+                    analysisSize = analysisSize,
                     onCameraReady = { camera = it },
                     currentZoomRatio = manualZoom,
                     showZoomLabel = showZoomLabel,
@@ -363,6 +365,7 @@ fun CameraPreview(
     scanner: BarcodeScanner,
     isFlashOn: Boolean,
     scanSucceeded: Boolean,
+    analysisSize: Size = Size(1280, 720),
     onBarcodesDetected: (List<Barcode>, Size) -> Unit,
     onCameraReady: (Camera) -> Unit = {},
     currentZoomRatio: Float = 0f,
@@ -397,7 +400,7 @@ fun CameraPreview(
                     val resolutionSelector = ResolutionSelector.Builder()
                         .setResolutionStrategy(
                             ResolutionStrategy(
-                                Size(1280, 720),
+                                analysisSize,
                                 ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
                             )
                         )

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.pureqr.app.viewmodel.ScanResolution
 import com.pureqr.app.viewmodel.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -14,6 +15,7 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "se
 
 class SettingsDataStore(private val context: Context) {
     private val themeKey = stringPreferencesKey("theme_mode")
+    private val scanResolutionKey = stringPreferencesKey("scan_resolution")
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data.map { preferences ->
         val name = preferences[themeKey] ?: ThemeMode.SYSTEM.name
@@ -21,6 +23,17 @@ class SettingsDataStore(private val context: Context) {
             ThemeMode.valueOf(name)
         } catch (e: Exception) {
             ThemeMode.SYSTEM
+        }
+    }
+
+    val scanResolution: Flow<ScanResolution> = context.dataStore.data.map { preferences ->
+        runCatching { ScanResolution.valueOf(preferences[scanResolutionKey] ?: ScanResolution.STANDARD.name) }
+            .getOrDefault(ScanResolution.STANDARD)
+    }
+
+    suspend fun saveScanResolution(resolution: ScanResolution) {
+        context.dataStore.edit { preferences ->
+            preferences[scanResolutionKey] = resolution.name
         }
     }
 

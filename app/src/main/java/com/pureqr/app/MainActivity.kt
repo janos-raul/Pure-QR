@@ -172,7 +172,9 @@ fun PureQRApp(
         }
         composable("scanner") {
             val context = androidx.compose.ui.platform.LocalContext.current
+            val scanResolution by settingsViewModel.scanResolution.collectAsState()
             ScannerScreen(
+                analysisSize = android.util.Size(scanResolution.width, scanResolution.height),
                 onCodeScanned = { barcode ->
                     val result = BarcodeParser.parseBarcode(barcode)
                     if (result != null) {

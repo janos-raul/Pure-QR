@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Brightness4
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.pureqr.app.R
+import com.pureqr.app.viewmodel.ScanResolution
 import com.pureqr.app.viewmodel.SettingsViewModel
 import com.pureqr.app.viewmodel.ThemeMode
 
@@ -54,6 +56,8 @@ fun SettingsScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showResolutionDialog by remember { mutableStateOf(false) }
+    val scanResolution by viewModel.scanResolution.collectAsState()
     var showInspectorInfo by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
 
@@ -87,6 +91,16 @@ fun SettingsScreen(
                     ThemeMode.DARK -> "Dark"
                 },
                 onClick = { showThemeDialog = true }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            SettingsSection(title = "Scanner")
+            SettingsItem(
+                icon = Icons.Default.CameraAlt,
+                title = "Camera resolution",
+                subtitle = "${scanResolution.label}. ${scanResolution.description}",
+                onClick = { showResolutionDialog = true }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -156,6 +170,35 @@ fun SettingsScreen(
                 onClick = { openLink("https://pure-qr.eu/terms/") }
             )
         }
+    }
+
+    if (showResolutionDialog) {
+        AlertDialog(
+            onDismissRequest = { showResolutionDialog = false },
+            title = { Text("Camera resolution") },
+            text = {
+                Column {
+                    Text(
+                        "How sharp the picture is that the scanner reads. Raise it if small or thin codes will not scan. " +
+                            "Choose Standard if the camera feels slow or the phone gets warm. " +
+                            "The camera uses the closest size it supports.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    ScanResolution.entries.forEach { option ->
+                        ThemeOption(option.label, scanResolution == option) {
+                            viewModel.setScanResolution(option)
+                            showResolutionDialog = false
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showResolutionDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 
     if (showThemeDialog) {
