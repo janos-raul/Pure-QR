@@ -9,6 +9,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,7 +64,9 @@ import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
 import com.pureqr.app.util.EventDates
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.pureqr.app.util.FileSaver
 import com.pureqr.app.util.PdfExporter
@@ -325,7 +329,12 @@ fun FileNamingDialog(
     onConfirm: (String) -> Unit
 ) {
     var fileName by remember { mutableStateOf("") }
-    
+    val illegalChars = remember { listOf('/', '\\', ':', '*', '?', '"', '<', '>', '|') }
+    val isInvalid = fileName.any { it in illegalChars }
+    val confirm = {
+        onConfirm(fileName.ifBlank { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date()) })
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Export File") },
@@ -338,20 +347,25 @@ fun FileNamingDialog(
                 )
                 OutlinedTextField(
                     value = fileName,
-                    onValueChange = { fileName = it },
-                    placeholder = { Text("[filename]") },
+                    onValueChange = { if (it.length <= 50) fileName = it },
+                    placeholder = { Text("...") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true,
-                    prefix = { Text("QR_${defaultName}_") }
+                    prefix = { Text("QR_${defaultName}_") },
+                    isError = isInvalid,
+                    supportingText = {
+                        if (isInvalid) {
+                            Text("Contains invalid characters", color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (!isInvalid) confirm() })
                 )
             }
         },
         confirmButton = {
-            Button(
-                onClick = { onConfirm(fileName.ifBlank { "Unamed" }) },
-                shape = RoundedCornerShape(12.dp)
-            ) {
+            TextButton(onClick = { confirm() }, enabled = !isInvalid) {
                 Text("Export")
             }
         },
@@ -466,7 +480,8 @@ fun QrPreviewCard(bitmap: Bitmap?, type: QrType) {
                         Image(
                             bitmap = shown.asImageBitmap(),
                             contentDescription = stringResource(R.string.qr_preview),
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
+                            filterQuality = FilterQuality.None // keep the QR edges sharp
                         )
                     } else {
                         Column(
@@ -564,7 +579,7 @@ fun QrCustomizationSection(
 
     val hasLogoTab = uiState.qrType != QrType.BARCODE
     val tabs = if (hasLogoTab) listOf("Colors", "Frame", "Logo") else listOf("Colors", "Frame")
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     if (selectedTab >= tabs.size) selectedTab = 0
 
     Card(
@@ -822,7 +837,7 @@ private fun Swatch(color: Int, selected: Boolean, description: String, onClick: 
 
 private val colorPresets = listOf(
     "Classic" to (android.graphics.Color.BLACK to android.graphics.Color.WHITE),
-    "Ocean" to (android.graphics.Color.parseColor("#1A237E") to android.graphics.Color.parseColor("#E3F2FD")),
+    "Ocean" to (android.graphics.Color.parseColor("#1A237E") to android.graphics.Color.parseColor("#D6E3FF")),
     "Forest" to (android.graphics.Color.parseColor("#1B5E20") to android.graphics.Color.parseColor("#E8F5E9")),
     "Ember" to (android.graphics.Color.parseColor("#B71C1C") to android.graphics.Color.parseColor("#FFF8E1")),
     "Slate" to (android.graphics.Color.parseColor("#212121") to android.graphics.Color.parseColor("#F5F5F5")),

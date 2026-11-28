@@ -12,7 +12,7 @@ import com.pureqr.app.model.EventData
 import com.pureqr.app.model.LocationData
 import com.pureqr.app.model.SmsData
 import com.pureqr.app.model.HistoryItem
-import com.pureqr.app.model.QrColor
+//import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
 import com.pureqr.app.model.WifiData

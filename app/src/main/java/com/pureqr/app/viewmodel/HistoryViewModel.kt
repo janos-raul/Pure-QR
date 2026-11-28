@@ -39,9 +39,9 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun clearHistory() {
+    fun clearHistory(keepFavorites: Boolean = true) {
         viewModelScope.launch {
-            historyDataStore.clearHistory()
+            historyDataStore.clearHistory(keepFavorites)
         }
     }
 

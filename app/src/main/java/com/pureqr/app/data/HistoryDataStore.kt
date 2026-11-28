@@ -73,11 +73,11 @@ class HistoryDataStore(private val context: Context) {
         }
     }
 
-    /** Clears everything except favorites. */
-    suspend fun clearHistory() {
+    /** Clears the history. Favorites survive unless [keepFavorites] is false. */
+    suspend fun clearHistory(keepFavorites: Boolean = true) {
         context.historyDataStore.edit { preferences ->
             val current = parseHistoryJson(preferences[HISTORY_KEY] ?: "[]")
-            preferences[HISTORY_KEY] = serializeHistory(current.filter { it.isFavorite })
+            preferences[HISTORY_KEY] = serializeHistory(if (keepFavorites) current.filter { it.isFavorite } else emptyList())
         }
     }
 

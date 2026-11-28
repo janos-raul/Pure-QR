@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - The scanner badge now has a **Use caution** state for moderate risk. Before, anything that was not dangerous showed as safe.
+- Wallpaper colors (Android 12 and newer) are used again. The blue brand palette from 1.4 is now the fallback for older Android versions.
 - The Payload Inspector help screen in Settings is rewritten: risk levels explained and every check listed.
 - Updated for Android 17: `targetSdk` 37, `compileSdk` 37.1.
 - Updated build tooling and libraries: Android Gradle Plugin 9.5, Kotlin 2.4, Gradle 9.9, Compose BOM 2026.11, CameraX 1.7 and other AndroidX libraries.
@@ -25,6 +26,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tracking detection no longer reacts to ordinary words such as "reference"; it matches exact link parameters only.
 - Fast double taps no longer open a picker twice, stack a screen twice, or leave a black screen after tapping the back arrow.
 - Shortcuts and shared text are no longer handled a second time when the screen is rotated.
+
+## [1.4] - April 2026 (build 6)
+
+Reconstructed from the recovered source of the Google Play release. Changes before this build are not listed.
+
+### Added
+- **About** in Settings opens the website, pure-qr.eu.
+- **Clear All History** in Settings, with a confirmation.
+- **Zoom controls** in the scanner: tap to zoom, a zoom level label and a zoom-out button.
+- A "Pure Blue" color swatch for codes.
+
+### Changed
+- Fixed blue brand colors replace the purple theme and the app no longer follows the wallpaper colors.
+- Scanner state (selected code, tab, flash) is kept when the screen rotates.
+- History export saves the file to Downloads/Pure-QR and confirms it, instead of opening the share sheet.
+- Export file names are checked for invalid characters and limited to 50 characters.
+- Sharper QR preview and subtle card shadows.
+
+### Fixed
+- The theme setting survives release builds (R8 keep rule).
 
 ## [1.3]
 

@@ -17,4 +17,10 @@
     <string name="shortcut_history_long">Open history</string>
     <string name="widget_scan_label">Scan</string>
     <string name="widget_scan_description">One tap to open the QR scanner</string>
+    <string name="customize_colors_styles">Customize Colors &amp; Styles</string>
+    <string name="show_more">Show more customization options</string>
+    <string name="show_less">Show less customization options</string>
+    <string name="frame_color">Frame Color</string>
+    <string name="foreground_color">Foreground Color</string>
+    <string name="background_color">Background Color</string>
 </resources>

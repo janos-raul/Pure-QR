@@ -52,7 +52,7 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
 
 7. File & Image Access
    When saving PNG, PDF or SVG files:
-   - Files are stored locally on your device in the Pictures or Documents folders.
+   - Files are stored locally on your device in the Pictures, Documents or Downloads folders.
    - Pure-QR does not access any other files on your device.
    - No file data is transmitted or collected.
 
@@ -66,7 +66,7 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
    - Pure-QR keeps a history of the codes you generate and scan, including the content of those codes and any favorites you mark, plus your theme setting.
    - This data is stored only in the app's private storage on your device and is never transmitted by Pure-QR.
    - You can delete items individually or clear the history in the app. Favorites are kept when you clear the history until you remove them. Uninstalling the app removes all of it.
-   - History is exported (CSV or JSON) only when you choose to, through the Android share sheet.
+   - History is exported (CSV or JSON) only when you choose to. The file is saved in the Downloads/Pure-QR folder on your device.
    - If you have device backup turned on, Android may include app data in your own backup, which is controlled by your device settings and not by Pure-QR.
 
 9. Children’s Privacy

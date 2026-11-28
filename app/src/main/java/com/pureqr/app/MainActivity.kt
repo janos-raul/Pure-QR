@@ -243,7 +243,8 @@ fun PureQRApp(
         composable("settings") {
             SettingsScreen(
                 viewModel = settingsViewModel,
-                onBack = { navController.safePopBack() }
+                onBack = { navController.safePopBack() },
+                onClearHistory = { historyViewModel.clearHistory(keepFavorites = false) }
             )
         }
     }
