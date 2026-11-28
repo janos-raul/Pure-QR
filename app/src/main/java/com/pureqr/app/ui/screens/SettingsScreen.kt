@@ -14,7 +14,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Security
@@ -107,24 +107,32 @@ fun SettingsScreen(
                     .getOrNull() ?: ""
             }
             SettingsSection(title = "About")
+            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+            // Opens in the default browser as a separate app; Pure-QR makes no network request itself
+            val openLink: (String) -> Unit = { url ->
+                try {
+                    uriHandler.openUri(url)
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(context, "No browser available", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             SettingsItem(
                 icon = Icons.Default.Info,
                 title = "${stringResource(R.string.app_name)} v$versionName",
-                subtitle = "Privacy-first QR tools with offline branding and security analysis."
+                subtitle = "Privacy-first QR tools with offline branding and security analysis.",
+                onClick = { openLink("https://pure-qr.eu") }
             )
-            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
             SettingsItem(
-                icon = Icons.Default.Language,
-                title = "Website",
-                subtitle = "pure-qr.eu",
-                onClick = {
-                    // Opens in the default browser as a separate app; Pure-QR makes no network request itself
-                    try {
-                        uriHandler.openUri("https://pure-qr.eu")
-                    } catch (_: Exception) {
-                        android.widget.Toast.makeText(context, "No browser available", android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                }
+                icon = Icons.Default.Policy,
+                title = "Privacy Policy",
+                subtitle = "How Pure-QR handles your data",
+                onClick = { openLink("https://pure-qr.eu/privacy.html") }
+            )
+            SettingsItem(
+                icon = Icons.Default.Description,
+                title = "Terms of Service",
+                subtitle = "The rules for using Pure-QR",
+                onClick = { openLink("https://pure-qr.eu/terms/") }
             )
         }
     }

@@ -21,8 +21,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -154,16 +156,16 @@ fun PureQRApp(
         composable("home") {
             HomeScreen(
                 onTypeSelected = { type ->
-                    navController.navigate("generator/${type.name}")
+                    navController.safeNavigate("generator/${type.name}")
                 },
                 onScanClick = {
-                    navController.navigate("scanner")
+                    navController.safeNavigate("scanner")
                 },
                 onSettingsClick = {
-                    navController.navigate("settings")
+                    navController.safeNavigate("settings")
                 },
                 onHistoryClick = {
-                    navController.navigate("history")
+                    navController.safeNavigate("history")
                 }
             )
         }
@@ -188,12 +190,12 @@ fun PureQRApp(
                         )
                         
                         generatorViewModel.loadScannedData(result.first, result.second, saveToHistory = false)
-                        navController.navigate("generator/${result.first.name}") {
+                        navController.safeNavigate("generator/${result.first.name}") {
                             popUpTo("home")
                         }
                     }
                 },
-                onBack = { navController.popBackStack() },
+                onBack = { navController.safePopBack() },
                 onWifiConnect = { raw ->
                     BarcodeParser.parseWifi(raw)
                     val intent = Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)
@@ -222,7 +224,7 @@ fun PureQRApp(
                 type = type,
                 viewModel = generatorViewModel,
                 useTwoPane = useTwoPane,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.safePopBack() }
             )
         }
         composable("history") {
@@ -232,17 +234,31 @@ fun PureQRApp(
                     val result = BarcodeParser.parseHistoryItem(item)
                     if (result != null) {
                         generatorViewModel.loadScannedData(result.first, result.second, saveToHistory = false)
-                        navController.navigate("generator/${result.first.name}")
+                        navController.safeNavigate("generator/${result.first.name}")
                     }
                 },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.safePopBack() }
             )
         }
         composable("settings") {
             SettingsScreen(
                 viewModel = settingsViewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.safePopBack() }
             )
         }
     }
+}
+
+// Fast double taps would run a navigation action twice: popping twice leaves a black screen
+// (the home destination is gone) and navigating twice stacks the same screen. Only act while the
+// current screen is fully resumed, i.e. before the first action has started its transition.
+private fun NavHostController.isCurrentResumed(): Boolean =
+    currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED
+
+private fun NavHostController.safePopBack() {
+    if (isCurrentResumed()) popBackStack()
+}
+
+private fun NavHostController.safeNavigate(route: String, builder: NavOptionsBuilder.() -> Unit = {}) {
+    if (isCurrentResumed()) navigate(route, builder)
 }
