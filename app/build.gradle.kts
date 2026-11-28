@@ -16,13 +16,17 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.pureqr.app"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.pureqr.app"
         minSdk = 24
         //noinspection EditedTargetSdkVersion
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 5
         versionName = "1.4"
 

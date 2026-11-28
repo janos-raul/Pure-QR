@@ -566,17 +566,19 @@ fun SecurityAnalysisSection(
     
     if (findings.isEmpty()) {
         ListItem(
-            headlineContent = { Text("No suspicious patterns detected") },
             leadingContent = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF81C784)) }
-        )
+        ) {
+            Text("No suspicious patterns detected")
+        }
     } else {
         findings.forEach { finding ->
             ListItem(
-                headlineContent = { Text(finding.title) },
                 supportingContent = { Text(finding.description) },
                 leadingContent = { Icon(finding.icon, contentDescription = null, tint = finding.risk.color) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-            )
+            ) {
+                Text(finding.title)
+            }
         }
     }
 
