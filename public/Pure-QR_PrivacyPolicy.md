@@ -23,6 +23,7 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
    - The app requests permission to use your device's camera.
    - The camera is used solely to scan and decode QR codes and barcodes in real-time.
    - Processing is performed locally on your device using the Google ML Kit library.
+   - Google's ML Kit library normally sends usage and performance metrics to Google. Pure-QR has no network access, so nothing is sent.
    - Pure-QR does NOT capture, store, or transmit any images, videos, or scanned data to any external servers.
    - The camera is only active while the Scanner screen is open.
 
