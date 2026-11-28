@@ -34,7 +34,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import com.pureqr.app.util.BarcodeParser
+import com.pureqr.app.util.PayloadAnalyzer
 import com.pureqr.app.util.QrActions
+import com.pureqr.app.util.Severity
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -379,8 +381,13 @@ fun ScannerScreen(
                                     .padding(16.dp)
                             ) {
                                 // Security Status Badge
+                                val isCaution = selectedRisk == RiskLevel.MEDIUM
                                 Surface(
-                                    color = if (isSelectedMalicious) Color.Red.copy(alpha = 0.9f) else Color(0xFF4CAF50).copy(alpha = 0.9f),
+                                    color = when {
+                                        isSelectedMalicious -> Color.Red.copy(alpha = 0.9f)
+                                        isCaution -> Color(0xFFF57C00).copy(alpha = 0.95f)
+                                        else -> Color(0xFF4CAF50).copy(alpha = 0.9f)
+                                    },
                                     shape = RoundedCornerShape(50),
                                     modifier = Modifier.padding(bottom = 12.dp)
                                 ) {
@@ -389,14 +396,18 @@ fun ScannerScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
-                                            imageVector = if (isSelectedMalicious) Icons.Default.Warning else Icons.Default.CheckCircle,
+                                            imageVector = if (isSelectedMalicious || isCaution) Icons.Default.Warning else Icons.Default.CheckCircle,
                                             contentDescription = null,
                                             tint = Color.White,
                                             modifier = Modifier.size(20.dp)
                                         )
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            text = if (isSelectedMalicious) "MALICIOUS PAYLOAD" else "SAFE PAYLOAD",
+                                            text = when {
+                                                isSelectedMalicious -> "MALICIOUS PAYLOAD"
+                                                isCaution -> "USE CAUTION"
+                                                else -> "SAFE PAYLOAD"
+                                            },
                                             color = Color.White,
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold
@@ -698,37 +709,13 @@ data class AnalysisFinding(
 )
 
 fun analyzePayload(rawValue: String): List<AnalysisFinding> {
-    val findings = mutableListOf<AnalysisFinding>()
-    
-    // Executables
-    if (rawValue.contains(".apk", ignoreCase = true)) {
-        findings.add(AnalysisFinding("Executable File", "Links to an Android app package (.apk). Use extreme caution.", RiskLevel.HIGH, Icons.Default.Warning))
+    return PayloadAnalyzer.analyze(rawValue).map { finding ->
+        when (finding.severity) {
+            Severity.HIGH -> AnalysisFinding(finding.title, finding.description, RiskLevel.HIGH, Icons.Default.Warning)
+            Severity.MEDIUM -> AnalysisFinding(finding.title, finding.description, RiskLevel.MEDIUM, Icons.Default.Security)
+            Severity.INFO -> AnalysisFinding(finding.title, finding.description, RiskLevel.INFO, Icons.Default.Info)
+        }
     }
-    if (rawValue.contains(".exe", ignoreCase = true) || rawValue.contains(".zip", ignoreCase = true)) {
-        findings.add(AnalysisFinding("Potentially Malicious File", "Contains references to executable or compressed files.", RiskLevel.HIGH, Icons.Default.Warning))
-    }
-    
-    // Intents & Actions
-    if (rawValue.startsWith("SMSTO:", ignoreCase = true)) {
-        val parts = rawValue.split(":")
-        val recipient = parts.getOrNull(1) ?: "Unknown"
-        findings.add(AnalysisFinding("SMS Action", "Triggers an SMS to $recipient. Verify message body before sending.", RiskLevel.MEDIUM, Icons.Default.Security))
-    }
-    if (rawValue.startsWith("tel:", ignoreCase = true)) {
-        findings.add(AnalysisFinding("Phone Call Action", "Triggers a phone call. May lead to unauthorized charges.", RiskLevel.MEDIUM, Icons.Default.Security))
-    }
-    if (rawValue.startsWith("intent:", ignoreCase = true)) {
-        findings.add(AnalysisFinding("System Intent", "Attempts to trigger a deep-link action in a specific app.", RiskLevel.MEDIUM, Icons.Default.Security))
-    }
-    
-    // Privacy / Tracking
-    val trackers = listOf("utm_", "ref", "fbclid", "gclid", "click_id", "uid", "affiliate_id")
-    val foundTrackers = trackers.filter { rawValue.contains(it, ignoreCase = true) }
-    if (foundTrackers.isNotEmpty()) {
-        findings.add(AnalysisFinding("Tracking Detected", "Contains markers used to track your behavior (${foundTrackers.joinToString(", ")}).", RiskLevel.INFO, Icons.Default.Info))
-    }
-    
-    return findings
 }
 
 fun calculateRisk(rawValue: String): RiskLevel {
@@ -746,7 +733,7 @@ fun getRiskDescription(risk: RiskLevel, @Suppress("UNUSED_PARAMETER") rawValue: 
         RiskLevel.HIGH -> "Critical security threat detected in the payload."
         RiskLevel.MEDIUM -> "Action-based payload detected. Verify before proceeding."
         RiskLevel.LOW -> "Standard payload. No immediate threats detected."
-        RiskLevel.INFO -> "Content is safe but contains privacy trackers."
+        RiskLevel.INFO -> "Nothing dangerous found, but there are details worth a look."
     }
 }
 
@@ -884,7 +871,11 @@ fun ScannerOverlay(
                         // Not Selected + Malicious -> Dimmed Red
                         // Not Selected + Safe -> White
                         val rectColor = if (isSelected) {
-                            if (risk == RiskLevel.HIGH) Color.Red else Color.Green
+                            when (risk) {
+                                RiskLevel.HIGH -> Color.Red
+                                RiskLevel.MEDIUM -> Color(0xFFF57C00)
+                                else -> Color.Green
+                            }
                         } else {
                             if (risk == RiskLevel.HIGH) Color.Red.copy(alpha = 0.95f) else Color.Blue.copy(alpha = 0.95f)
                         }
@@ -901,8 +892,16 @@ fun ScannerOverlay(
                         
                         // Visual feedback for selection: Label and Arrow
                         if (isSelected) {
-                            val themeColor = if (risk == RiskLevel.HIGH) Color.Red else Color.Green
-                            val label = if (risk == RiskLevel.HIGH) "RISKY !" else "SAFE"
+                            val themeColor = when (risk) {
+                                RiskLevel.HIGH -> Color.Red
+                                RiskLevel.MEDIUM -> Color(0xFFF57C00)
+                                else -> Color.Green
+                            }
+                            val label = when (risk) {
+                                RiskLevel.HIGH -> "RISKY !"
+                                RiskLevel.MEDIUM -> "CAUTION"
+                                else -> "SAFE"
+                            }
                             val centerX = leftF + (rightF - leftF) / 2f
 
                             // 1. Prepare paint for text measurement

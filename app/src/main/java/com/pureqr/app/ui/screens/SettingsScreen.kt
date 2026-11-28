@@ -208,8 +208,8 @@ fun InspectorInfoDialog(onDismiss: () -> Unit) {
                 Column(modifier = Modifier.padding(24.dp)) {
                     SecurityInfoItem(
                         icon = Icons.Default.BugReport,
-                        title = "Hidden Executables",
-                        description = "Pure-QR automatically identifies links to .apk, .exe, or .zip files. These can contain malicious software that installs without your knowledge.",
+                        title = "Look-Alike & Misleading Links",
+                        description = "Spots fake domains that mix alphabets, hidden @ tricks, raw IP addresses, link shorteners, risky domain endings and sites that imitate well-known brands.",
                         color = Color(0xFFE57373)
                     )
 
@@ -217,8 +217,8 @@ fun InspectorInfoDialog(onDismiss: () -> Unit) {
 
                     SecurityInfoItem(
                         icon = Icons.Default.Policy,
-                        title = "Phishing & Intents",
-                        description = "Some codes trigger phone actions like SMS or calls. We parse these 'intents' so you can see exactly who the recipient is before you send anything.",
+                        title = "Hidden Files, Phone Codes & Payments",
+                        description = "Identifies apps, installers, archives and macro documents by their real file type. Shows who you would call or text, and flags service codes, premium short codes, payment requests and open Wi-Fi networks.",
                         color = Color(0xFFFFB74D)
                     )
 
@@ -227,7 +227,7 @@ fun InspectorInfoDialog(onDismiss: () -> Unit) {
                     SecurityInfoItem(
                         icon = Icons.Default.Shield,
                         title = "Deep Link Redirection",
-                        description = "Attackers use complex deep links to bypass browser security. The inspector reveals the raw intent structure for complete transparency.",
+                        description = "Reveals redirects hidden inside a link, deep links that jump into other apps, and invisible or text-reversing characters used to disguise addresses.",
                         color = Color(0xFF64B5F6)
                     )
 
@@ -236,7 +236,7 @@ fun InspectorInfoDialog(onDismiss: () -> Unit) {
                     SecurityInfoItem(
                         icon = Icons.Default.CheckCircle,
                         title = "Security Scoring",
-                        description = "Our offline engine assigns a risk level (High, Moderate, or Low) to every scan, helping you make informed decisions instantly.",
+                        description = "Our offline engine assigns a risk level (High, Moderate, or Low) to every scan and lists exactly what it found, so you can decide for yourself.",
                         color = Color(0xFF81C784)
                     )
 
