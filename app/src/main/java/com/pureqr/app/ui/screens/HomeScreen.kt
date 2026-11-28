@@ -1,26 +1,38 @@
 package com.pureqr.app.ui.screens
 
-//import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-//import androidx.compose.ui.graphics.Brush
-//import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pureqr.app.R
 import com.pureqr.app.model.QrType
+
+private data class TypeGroup(val title: String, val types: List<QrType>)
+
+private val typeGroups = listOf(
+    TypeGroup("Basics", listOf(QrType.TEXT, QrType.URL)),
+    TypeGroup("Connect", listOf(QrType.WIFI, QrType.EMAIL, QrType.SMS, QrType.PHONE)),
+    TypeGroup("Share", listOf(QrType.CONTACT, QrType.LOCATION, QrType.EVENT)),
+    TypeGroup("Other", listOf(QrType.CRYPTO, QrType.BARCODE))
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,25 +57,30 @@ fun HomeScreen(
             )
         }
     ) { paddingValues ->
-        val types = QrType.entries
-        
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(paddingValues)
         ) {
-            // Modern, wide Scanner Card
             item(span = { GridItemSpan(2) }) {
                 ScannerCard(onClick = onScanClick)
             }
 
-            items(types) { type ->
-                QrTypeCard(
-                    type = type,
-                    onClick = { onTypeSelected(type) }
-                )
+            typeGroups.forEach { group ->
+                item(span = { GridItemSpan(2) }) {
+                    Text(
+                        text = group.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 4.dp, top = 12.dp)
+                    )
+                }
+                items(group.types) { type ->
+                    QrTypeCard(type = type, onClick = { onTypeSelected(type) })
+                }
             }
         }
     }
@@ -71,57 +88,61 @@ fun HomeScreen(
 
 @Composable
 fun ScannerCard(onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        ),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         modifier = Modifier
             .fillMaxWidth()
-            .height(120.dp)
+            .height(132.dp)
     ) {
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
+                .padding(24.dp)
         ) {
-            // Optional: Add a subtle gradient or background pattern here
             Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(56.dp)
+                    shape = CircleShape,
+                    color = colors.onPrimary.copy(alpha = 0.2f),
+                    modifier = Modifier.size(64.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.QrCodeScanner,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(32.dp)
+                            tint = colors.onPrimary,
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                 }
-                
+
                 Spacer(modifier = Modifier.width(20.dp))
-                
-                Column {
+
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Scan QR Code",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = colors.onPrimary
                     )
                     Text(
-                        text = "Scan and edit any code",
+                        text = "Camera or image, checked locally",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                        color = colors.onPrimary.copy(alpha = 0.85f)
                     )
                 }
+
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = colors.onPrimary
+                )
             }
         }
     }
@@ -135,32 +156,41 @@ fun QrTypeCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .height(140.dp)
+            .height(72.dp)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = getIconForType(type),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = getIconForType(type),
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = type.label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
