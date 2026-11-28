@@ -15,7 +15,8 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
 2. No Internet Access
    Pure-QR does not request or use internet permissions.
    The app cannot send or receive data over the network.
-   When you tap a link found in a scanned or generated code, it opens in your default browser as a separate app — Pure-QR itself does not make any network requests or transmit any data.
+   The app includes a link to the Pure-QR website. Tapping it opens your default browser as a separate app — Pure-QR itself does not make any network requests or transmit any data.
+   Links found in a scanned or generated code open in your default browser in the same way, and only when you tap them.
 
 3. Camera Access
    When you use the Scanner feature:

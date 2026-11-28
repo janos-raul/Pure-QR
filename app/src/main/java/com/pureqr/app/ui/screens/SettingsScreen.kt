@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Security
@@ -110,6 +111,20 @@ fun SettingsScreen(
                 icon = Icons.Default.Info,
                 title = "${stringResource(R.string.app_name)} v$versionName",
                 subtitle = "Privacy-first QR tools with offline branding and security analysis."
+            )
+            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+            SettingsItem(
+                icon = Icons.Default.Language,
+                title = "Website",
+                subtitle = "pure-qr.eu",
+                onClick = {
+                    // Opens in the default browser as a separate app; Pure-QR makes no network request itself
+                    try {
+                        uriHandler.openUri("https://pure-qr.eu")
+                    } catch (_: Exception) {
+                        android.widget.Toast.makeText(context, "No browser available", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
             )
         }
     }
