@@ -107,6 +107,14 @@ fun ScannerScreen(
         }
     }
 
+    // Confirm a detected code with a short tap
+    val scanHaptics = LocalHapticFeedback.current
+    LaunchedEffect(lastScannedBarcode?.rawValue) {
+        if (lastScannedBarcode != null) {
+            scanHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
     

@@ -100,10 +100,15 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val versionName = remember {
+                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+                    .getOrNull() ?: ""
+            }
             SettingsSection(title = "About")
             SettingsItem(
                 icon = Icons.Default.Info,
-                title = "${stringResource(R.string.app_name)} v1.4",
+                title = "${stringResource(R.string.app_name)} v$versionName",
                 subtitle = "Privacy-first QR tools with offline branding and security analysis."
             )
         }
