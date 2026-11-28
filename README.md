@@ -102,6 +102,10 @@ Source code published before 28 November 2026 was released under the MIT License
 
 The only official Pure-QR build is on [Google Play](https://play.google.com/store/apps/details?id=com.pureqr.app).
 
+## Contributing
+
+Bug reports and ideas are welcome as issues. Pull requests are not being accepted for now, see [CONTRIBUTING](CONTRIBUTING.md) for why.
+
 ## Trademark
 
 "Pure-QR" and the Pure-QR logo are not covered by the GPL. Forks and redistributed builds must use a different name and icon.
