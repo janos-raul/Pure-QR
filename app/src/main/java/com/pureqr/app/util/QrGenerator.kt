@@ -33,7 +33,8 @@ object QrGenerator {
         backgroundColor: Int = Color.WHITE,
         frameType: QrFrame = QrFrame.ROUNDED,
         frameColor: Int = Color.BLACK,
-        qrType: QrType = QrType.TEXT
+        qrType: QrType = QrType.TEXT,
+        logo: Bitmap? = null
     ): Bitmap? {
         if (content.isEmpty()) return null
         
@@ -45,7 +46,7 @@ object QrGenerator {
                 EncodeHintType.CHARACTER_SET to "UTF-8"
             )
             
-            val needsOverlay = qrType == QrType.WIFI || qrType == QrType.CONTACT || qrType == QrType.CRYPTO
+            val needsOverlay = logo != null || qrType == QrType.WIFI || qrType == QrType.CONTACT || qrType == QrType.CRYPTO
             
             if (needsOverlay) {
                 // Use Level H (30% recovery) to compensate for the center overlay and ensure complex data like V-Cards scan correctly
@@ -81,7 +82,9 @@ object QrGenerator {
                 }
             }
 
-            if (needsOverlay) {
+            if (logo != null) {
+                drawLogo(canvas, sizePx.toFloat(), backgroundColor, logo)
+            } else if (needsOverlay) {
                 drawCenterOverlay(canvas, sizePx.toFloat(), foregroundColor, backgroundColor, qrType)
             }
             
@@ -90,6 +93,33 @@ object QrGenerator {
             e.printStackTrace()
             null
         }
+    }
+
+    /** Draws a user logo, center-cropped into a rounded square on a background-colored pad. */
+    private fun drawLogo(canvas: Canvas, size: Float, bgColor: Int, logo: Bitmap) {
+        val center = size / 2f
+        val half = size * 0.2f / 2f
+        val padding = half * 0.12f
+        val pad = Paint().apply {
+            color = bgColor
+            isAntiAlias = true
+        }
+        val outer = RectF(center - half, center - half, center + half, center + half)
+        canvas.drawRoundRect(outer, half * 0.25f, half * 0.25f, pad)
+
+        val target = RectF(outer).apply { inset(padding, padding) }
+        val side = minOf(logo.width, logo.height)
+        val srcLeft = (logo.width - side) / 2
+        val srcTop = (logo.height - side) / 2
+        val src = android.graphics.Rect(srcLeft, srcTop, srcLeft + side, srcTop + side)
+
+        val layer = canvas.saveLayer(target, null)
+        canvas.drawRoundRect(target, half * 0.2f, half * 0.2f, Paint(Paint.ANTI_ALIAS_FLAG))
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN)
+        }
+        canvas.drawBitmap(logo, src, target, paint)
+        canvas.restoreToCount(layer)
     }
 
     private fun drawCenterOverlay(canvas: Canvas, size: Float, color: Int, bgColor: Int, qrType: QrType) {

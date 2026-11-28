@@ -17,6 +17,7 @@ import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
 import com.pureqr.app.model.WifiData
 import com.pureqr.app.util.ContactHelper
+import com.pureqr.app.util.ImageLoader
 import com.pureqr.app.util.QrGenerator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,6 +43,7 @@ data class GeneratorUiState(
     val cryptoContent: String = "",
     val barcodeContent: String = "",
     val qrBitmap: Bitmap? = null,
+    val logoBitmap: Bitmap? = null,
     val qrSize: Int = 512,
     val foregroundColor: Int = Color.BLACK,
     val backgroundColor: Int = Color.WHITE,
@@ -171,6 +173,19 @@ class GeneratorViewModel : ViewModel() {
         generateQr()
     }
 
+    fun setLogo(context: Context, uri: Uri) {
+        viewModelScope.launch {
+            val logo = withContext(Dispatchers.IO) { ImageLoader.loadScaled(context, uri, 256) }
+            _uiState.update { it.copy(logoBitmap = logo) }
+            generateQr(skipHistory = true)
+        }
+    }
+
+    fun clearLogo() {
+        _uiState.update { it.copy(logoBitmap = null) }
+        generateQr(skipHistory = true)
+    }
+
     fun updateQrSize(size: Int) {
         _uiState.update { it.copy(qrSize = size) }
         generateQr()
@@ -240,7 +255,8 @@ class GeneratorViewModel : ViewModel() {
                         frameColor = state.frameColor,
                         foregroundColor = state.foregroundColor,
                         backgroundColor = state.backgroundColor,
-                        qrType = state.qrType
+                        qrType = state.qrType,
+                        logo = state.logoBitmap
                     )
                 }
             }

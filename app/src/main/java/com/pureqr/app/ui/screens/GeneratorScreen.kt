@@ -5,7 +5,10 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -496,6 +499,12 @@ fun QrCustomizationSection(
     viewModel: GeneratorViewModel
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val logoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        uri?.let { viewModel.setLogo(context, it) }
+    }
     
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -566,7 +575,52 @@ fun QrCustomizationSection(
                         onColorSelected = { viewModel.updateBackgroundColor(it) },
                         isBackground = true
                     )
+
+                    if (uiState.qrType != QrType.BARCODE) {
+                        LogoSelection(
+                            logo = uiState.logoBitmap,
+                            onPick = { logoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            onRemove = { viewModel.clearLogo() }
+                        )
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogoSelection(
+    logo: Bitmap?,
+    onPick: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Column {
+        Text(
+            text = "Center Logo",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (logo != null) {
+                Image(
+                    bitmap = logo.asImageBitmap(),
+                    contentDescription = "Selected logo",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                )
+            }
+            OutlinedButton(onClick = onPick, shape = RoundedCornerShape(12.dp)) {
+                Text(if (logo == null) "Choose image" else "Change")
+            }
+            if (logo != null) {
+                TextButton(onClick = onRemove) { Text("Remove") }
             }
         }
     }
