@@ -1,7 +1,5 @@
 package com.pureqr.app.ui.screens
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,7 +34,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.CropOriginal
 
 
@@ -59,7 +56,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import com.pureqr.app.R
 import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
@@ -98,40 +94,6 @@ fun GeneratorScreen(
 
     var showNamingDialog by remember { mutableStateOf(false) }
     var exportType by remember { mutableStateOf<ExportType?>(null) }
-
-    // Ignore extra taps while the contact picker or permission dialog is already opening
-    var contactFlowOpen by remember { mutableStateOf(false) }
-
-    val contactLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickContact()
-    ) { uri: Uri? ->
-        contactFlowOpen = false
-        uri?.let { viewModel.importContact(context, it) }
-    }
-
-    val permissionDeniedMessage = stringResource(R.string.permission_denied_contacts)
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        if (isGranted) {
-            contactLauncher.launch(null)
-        } else {
-            contactFlowOpen = false
-            scope.launch {
-                snackBarHostState.showSnackbar(permissionDeniedMessage)
-            }
-        }
-    }
-
-    val onImportContact = {
-        if (!contactFlowOpen) {
-            contactFlowOpen = true
-            when (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)) {
-                PackageManager.PERMISSION_GRANTED -> contactLauncher.launch(null)
-                else -> permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-            }
-        }
-    }
 
     LaunchedEffect(type) {
         viewModel.attachContext(context)
@@ -181,8 +143,7 @@ fun GeneratorScreen(
                 QrInputFields(
                     type = type,
                     uiState = uiState,
-                    viewModel = viewModel,
-                    onImportContact = onImportContact
+                    viewModel = viewModel
                 )
                 
                 SpacerPadding(24)
@@ -1093,8 +1054,7 @@ fun QrInputFields(
     modifier: Modifier = Modifier,
     type: QrType,
     uiState: GeneratorUiState,
-    viewModel: GeneratorViewModel,
-    onImportContact: () -> Unit = {}
+    viewModel: GeneratorViewModel
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         when (type) {
@@ -1135,16 +1095,6 @@ fun QrInputFields(
                 )
             }
             QrType.CONTACT -> {
-                Button(
-                    onClick = onImportContact,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.ContactPage, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Import from Contacts")
-                }
-                SpacerPadding(16)
                 OutlinedTextField(
                     value = uiState.contactData.firstName,
                     onValueChange = { viewModel.updateContact(uiState.contactData.copy(firstName = it)) },

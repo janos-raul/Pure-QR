@@ -19,7 +19,6 @@ import com.pureqr.app.model.HistoryItem
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
 import com.pureqr.app.model.WifiData
-import com.pureqr.app.util.ContactHelper
 import com.pureqr.app.util.ImageLoader
 import com.pureqr.app.util.LogoPreset
 import com.pureqr.app.util.QrGenerator
@@ -162,17 +161,6 @@ class GeneratorViewModel : ViewModel() {
         val urls = extractUrls(data)
         _uiState.update { it.copy(contactData = data, scannedUrls = urls) }
         generateQr()
-    }
-
-    fun importContact(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val contactData = ContactHelper.getContactData(context, uri)
-            contactData?.let { data ->
-                withContext(Dispatchers.Main) {
-                    updateContact(data)
-                }
-            }
-        }
     }
 
     fun updateEmail(data: EmailData) {

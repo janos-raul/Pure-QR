@@ -40,15 +40,11 @@ Pure-QR is committed to protecting your privacy. This app is designed to operate
    - If a scanned code contains an email, SMS, phone number, location or calendar event, the app can offer a button that opens your email, messaging, dialer, maps or calendar app with the details filled in. This only happens when you tap the button; you then send, call or save from that app, and Pure-QR itself sends nothing.
    - The home screen shortcuts and the home screen widget only open Pure-QR. They collect no data.
 
-6. Contact Access (Optional)
-   If you choose to import a contact to generate a vCard QR code:
-   - The app uses the system contact picker.
-   - You select the contact manually.
-   - Pure-QR receives temporary access only to the chosen contact.
-   - The data is used solely to generate a QR code.
-   - The data is not stored, not uploaded, and not shared.
-   
-   Pure-QR never accesses your full contact list.
+6. Contacts
+   Pure-QR does not read your contacts and does not ask for the Contacts permission.
+   - Contact (vCard) codes are built only from what you type into the form.
+   - What you type is used solely to generate the QR code.
+   - It is not stored, not uploaded, and not shared.
 
 7. File & Image Access
    When saving PNG, PDF or SVG files:
