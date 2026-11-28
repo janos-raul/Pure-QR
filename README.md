@@ -34,7 +34,9 @@
 - **Scan from Image:** Decode screenshots and photos, fully on-device.
 - **Auto-Detection:** Seamlessly switches between QR codes and barcodes.
 - **Auto-Zoom:** Intelligent focus on small or distant codes using Google ML Kit.
-- **Payload Inspector (New):** Audit raw code content before opening. Detect tracking parameters (UTM, ref, etc.) instantly.
+- **Payload Inspector:** Audit raw code content before opening. Every scan gets a clear risk level (Low risk, Worth a look, Use caution, High risk) and a list of what was found: look-alike and mixed-alphabet domains, `user@host` tricks, raw IP addresses, link shorteners, hidden redirects, unencrypted links, risky file types, premium-rate SMS, payment requests and tracking parameters (UTM, fbclid, etc.). All checks run on the device.
+- **Camera Resolution:** Choose Standard, High or Maximum to read small or thin codes.
+- **Shortcuts & Widget:** Home screen shortcuts and a one-tap scan widget.
 - **Visual Feedback:** Modern scanning animation with real-time feedback.
 
 ### ✍️ Advanced Generator
@@ -42,7 +44,7 @@ Generate high-quality, branded QR codes for:
 - 📝 **Plain Text**
 - 🔗 **URLs & Links**
 - 📶 **WiFi Networks** (SSID, Password, Encryption)
-- 📇 **Contacts** (vCard format with import from phonebook)
+- 📇 **Contacts** (vCard format, typed into the form; the app never reads your phonebook)
 - 💰 **Crypto Addresses**
 - ✉️ **Email, SMS, Phone, Location & Calendar Events**
 - 📊 **Barcodes** (Code 128, EAN, UPC, Code 39, ITF, Data Matrix, Aztec, PDF417)
@@ -50,7 +52,11 @@ Generate high-quality, branded QR codes for:
 ### 🎨 Deep Customization
 - **Offline Branding:** Choose Foreground, Background, and Frame colors.
 - **Dynamic Frames:** Multiple styles including Rounded, Thick, Modern, and Dotted.
-- **Smart Icons:** Automatic center logos for WiFi, V-Cards, and Crypto for professional branding.
+- **Center Logos:** Pick a ready-made logo (Link, Location, Email, Phone, Chat, WiFi, Contact, Payment, Bitcoin) or use your own image.
+
+### 🗂 History
+- **Search & Favorites:** Find past codes and pin the ones you want to keep.
+- **Export:** Save your history as CSV or JSON.
 
 ### 📤 System Integration
 - **Share-to-QR:** Generate codes directly from your browser or other apps via the Android Share sheet.
@@ -67,7 +73,8 @@ See the [CHANGELOG](CHANGELOG.md).
 ## 🔒 Privacy First
 
 We believe your data belongs to you. 
-- **100% Offline:** No internet permissions requested.
+- **100% Offline:** No internet permission. The app cannot connect to the network at all.
+- **No Contacts Permission:** Contact codes are built from what you type.
 - **Zero Tracking:** No analytics, no ads, no background services.
 - **Local Analysis:** The Payload Inspector identifies tracking links locally without external lookups.
 - **[Read our full Privacy Policy](https://raw.githubusercontent.com/janos-raul/Pure-QR/refs/heads/main/public/Pure-QR_PrivacyPolicy.md)**

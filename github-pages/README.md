@@ -14,9 +14,10 @@ Visit the live showcase here: [https://pure-qr.eu](https://pure-qr.eu/)
 ## 🚀 Key Features of the App
 
 ### 🔍 Smart Scanner & Inspector
-- **Auto-Detection:** Seamlessly switches between QR and 1D Barcode modes.
+- **Auto-Detection:** Seamlessly switches between QR codes and barcodes.
+- **Scan from Image:** Decode screenshots and photos on the device.
 - **Auto-Zoom:** Intelligent focus using Google ML Kit.
-- **Payload Inspector:** Audit raw code content (UTM, ref, etc.) instantly.
+- **Payload Inspector:** Audit raw code content and get a clear risk level (Low risk, Worth a look, Use caution, High risk) with scam, phishing and tracking checks, all offline.
 
 ### ✍️ Advanced Generator
 Generate high-quality QR codes for:
@@ -24,18 +25,19 @@ Generate high-quality QR codes for:
 - 📶 **WiFi Networks**
 - 📇 **Contacts** (vCard)
 - 💰 **Crypto Addresses**
-- 📊 **1D Barcodes**
+- ✉️ **Email, SMS, Phone, Location & Calendar Events**
+- 📊 **Barcodes** (Code 128, EAN, UPC, Code 39, ITF, Data Matrix, Aztec, PDF417)
 
 ### 🎨 Deep Customization
 - **Offline Branding:** Custom Foreground, Background, and Frame colors.
 - **Dynamic Frames:** Multiple styles (Rounded, Thick, Modern, Dotted).
-- **Smart Icons:** Automatic center logos for WiFi, V-Cards, and Crypto.
+- **Center Logos:** Ready-made logos or your own image.
 
 ---
 
 ## 🔒 Privacy Commitment
 
-- **100% Offline:** No internet permissions requested.
+- **100% Offline:** No internet permission. The app cannot connect to the network at all.
 - **Zero Tracking:** No analytics, no ads, no background services.
 - **[View Privacy Policy](https://raw.githubusercontent.com/janos-raul/Pure-QR/refs/heads/main/public/Pure-QR_PrivacyPolicy.md)**
 
