@@ -45,7 +45,7 @@ Generate high-quality QR codes for:
 
 ## 🛠 Project Info
 
-- **License:** MIT
+- **License:** GNU GPL, version 3 or later (see the repository's LICENSE and NOTICE)
 - **Main Repository:** [Pure-QR on GitHub](https://github.com/janos-raul/Pure-QR)
 - **Tech Stack:** Jetpack Compose, CameraX, Google ML Kit, ZXing.
 

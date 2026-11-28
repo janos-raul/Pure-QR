@@ -1,0 +1,35 @@
+Pure-QR
+Copyright (C) 2026 Janos Raul Szabo
+
+Pure-QR is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See the LICENSE file.
+
+Source code published before 28 November 2026 was released under the MIT
+License, and those copies remain available under it.
+
+"Pure-QR" and the Pure-QR logo are not covered by the GPL. Forks and
+redistributed builds must use a different name and icon.
+
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify this program, or any covered work, by linking or combining it with
+Google ML Kit or Google Play services (or modified versions of those
+libraries), containing parts covered by the terms of their respective licenses,
+the licensors of this program grant you additional permission to convey the
+resulting work.
+
+
+Third-party components
+
+Pure-QR is built with these components, each under its own license:
+
+- AndroidX libraries (Jetpack Compose, CameraX, Navigation, DataStore,
+  Lifecycle, Activity, Core) and Material Components for Android: Apache
+  License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+- ZXing ("Zebra Crossing") core: Apache License 2.0
+- Material Icons by Google: Apache License 2.0
+- Google ML Kit Barcode Scanning: ML Kit Terms of Service
+  (https://developers.google.com/ml-kit/terms)

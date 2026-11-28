@@ -2,7 +2,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android)](https://www.android.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4+-7F52FF?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25_Offline-success?style=for-the-badge)](public/Pure-QR_PrivacyPolicy.md)
 
 **Pure-QR** is a minimalist, privacy-first Android application designed for generating and scanning QR codes and barcodes. Built with modern Android technologies, it ensures all data stays on your device—no internet, no tracking, no compromise.
@@ -94,7 +94,17 @@ We believe your data belongs to you.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Pure-QR is free software, licensed under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE) and [NOTICE](NOTICE), which also lists the third-party components and gives an additional permission for linking with Google ML Kit.
+
+Copyright (C) 2026 Janos Raul Szabo
+
+Source code published before 28 November 2026 was released under the MIT License, and those copies remain available under it.
+
+The only official Pure-QR build is on [Google Play](https://play.google.com/store/apps/details?id=com.pureqr.app).
+
+## Trademark
+
+"Pure-QR" and the Pure-QR logo are not covered by the GPL. Forks and redistributed builds must use a different name and icon.
 
 ---
 

@@ -1,6 +1,6 @@
 # Pure-QR
 
-> Private QR code and barcode scanner and generator for Android, with built-in scam and phishing checks. It works 100% offline: no internet permission, no tracking, no ads. Open source under the MIT license.
+> Private QR code and barcode scanner and generator for Android, with built-in scam and phishing checks. It works 100% offline: no internet permission, no tracking, no ads. Free software under the GNU General Public License, version 3 or later.
 
 ## Pages
 
