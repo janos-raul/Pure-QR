@@ -28,6 +28,8 @@
     <link rel="icon" type="image/png" href="web_assets/favicon.png">
     <script src="https://cdn.tailwindcss.com/3.4.1"></script>
     <script src="https://unpkg.com/lucide@0.363.0"></script>
+    <script src="web_assets/theme.js"></script>
+    <link rel="stylesheet" href="web_assets/theme.css">
     <style>
         .glass {
             background: rgba(255, 255, 255, 0.7);
@@ -78,7 +80,9 @@
                         <i data-lucide="github" class="w-4 h-4"></i>
                         GitHub
                     </a>
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme"><i data-lucide="sun" class="theme-icon-sun w-4 h-4"></i><i data-lucide="moon" class="theme-icon-moon w-4 h-4"></i></button>
                 </div>
+                <div class="md:hidden"><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme"><i data-lucide="sun" class="theme-icon-sun w-4 h-4"></i><i data-lucide="moon" class="theme-icon-moon w-4 h-4"></i></button></div>
             </div>
         </div>
     </nav>
