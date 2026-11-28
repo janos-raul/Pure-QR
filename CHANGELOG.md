@@ -27,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Privacy policy and website updated to cover image selection, local history storage and the new actions.
 
 ### Fixed
+- Text typed in one generator screen no longer shows up when you open that screen again or another one. Every screen opened from the home screen starts empty; your colors and frame stay.
+- An empty Wi-Fi or Contact form no longer makes a code, so empty entries stop appearing in History.
 - Tracking detection no longer reacts to ordinary words such as "reference"; it matches exact link parameters only.
 - Fast double taps no longer open a picker twice, stack a screen twice, or leave a black screen after tapping the back arrow.
 - Shortcuts and shared text are no longer handled a second time when the screen is rotated.

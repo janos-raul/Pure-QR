@@ -156,6 +156,7 @@ fun PureQRApp(
         composable("home") {
             HomeScreen(
                 onTypeSelected = { type ->
+                    generatorViewModel.startNew(type)
                     navController.safeNavigate("generator/${type.name}")
                 },
                 onScanClick = {
@@ -176,8 +177,8 @@ fun PureQRApp(
                     val result = BarcodeParser.parseBarcode(barcode)
                     if (result != null) {
                         val content = when(result.first) {
-                            QrType.WIFI -> QrGenerator.formatWifiContent(result.second as com.pureqr.app.model.WifiData)
-                            QrType.CONTACT -> QrGenerator.formatVCardContent(result.second as com.pureqr.app.model.ContactData)
+                            QrType.WIFI -> QrGenerator.formatWifiContent(result.second as com.pureqr.app.model.WifiData).ifEmpty { barcode.rawValue.orEmpty() }
+                            QrType.CONTACT -> QrGenerator.formatVCardContent(result.second as com.pureqr.app.model.ContactData).ifEmpty { barcode.rawValue.orEmpty() }
                             else -> (result.second as? String) ?: barcode.rawValue.orEmpty()
                         }
                         

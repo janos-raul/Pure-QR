@@ -83,8 +83,27 @@ class GeneratorViewModel : ViewModel() {
         generateQr()
     }
 
+    /**
+     * Opening a screen from the home screen starts with empty fields, so nothing typed in another
+     * screen carries over. Your style (colors, frame, size) is kept; the logo goes back to automatic.
+     */
+    fun startNew(type: QrType) {
+        _uiState.update { fresh(it, type) }
+        generateQr(skipHistory = true)
+    }
+
+    private fun fresh(old: GeneratorUiState, type: QrType) = GeneratorUiState(
+        qrType = type,
+        qrSize = old.qrSize,
+        foregroundColor = old.foregroundColor,
+        backgroundColor = old.backgroundColor,
+        frameType = old.frameType,
+        frameColor = old.frameColor
+    )
+
     fun loadScannedData(type: QrType, data: Any, saveToHistory: Boolean = false) {
-        _uiState.update { state ->
+        _uiState.update { old ->
+            val state = fresh(old, type)
             val newState = when (type) {
                 QrType.TEXT -> state.copy(qrType = type, textContent = data as String)
                 QrType.URL -> state.copy(qrType = type, urlContent = data as String)

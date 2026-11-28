@@ -243,10 +243,16 @@ object QrGenerator {
     }
 
     fun formatWifiContent(data: WifiData): String {
+        if (data.ssid.isBlank()) return ""
         return "WIFI:S:${data.ssid};T:${data.encryption};P:${data.password};;"
     }
 
     fun formatVCardContent(data: ContactData): String {
+        val allEmpty = listOf(
+            data.firstName, data.lastName, data.phone, data.email, data.organization,
+            data.jobTitle, data.address, data.website, data.note
+        ).all { it.isBlank() }
+        if (allEmpty) return ""
         val builder = StringBuilder("BEGIN:VCARD\r\nVERSION:3.0\r\n")
         if (data.lastName.isNotBlank() || data.firstName.isNotBlank()) {
             builder.append("N:${data.lastName};${data.firstName};;;\r\n")
