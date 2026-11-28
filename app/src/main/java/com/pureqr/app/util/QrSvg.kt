@@ -1,0 +1,79 @@
+package com.pureqr.app.util
+
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.common.BitMatrix
+import com.google.zxing.oned.Code128Writer
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import java.util.Locale
+
+/**
+ * Vector (SVG) export of the code itself: modules in the chosen colors. Frames and center logos
+ * are only part of the PNG/PDF exports.
+ */
+object QrSvg {
+
+    fun generate(content: String, isBarcode: Boolean, foreground: Int, background: Int): String? {
+        if (content.isEmpty()) return null
+        return try {
+            if (isBarcode) barcode(content, foreground, background) else qr(content, foreground, background)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    private fun qr(content: String, fg: Int, bg: Int): String {
+        val hints = mapOf(
+            EncodeHintType.MARGIN to 4,
+            EncodeHintType.CHARACTER_SET to "UTF-8",
+            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M
+        )
+        // A requested size of 1 makes ZXing return the smallest matrix: one cell per module plus the quiet zone.
+        val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 1, 1, hints)
+        val path = StringBuilder()
+        for (y in 0 until matrix.height) {
+            var x = 0
+            while (x < matrix.width) {
+                if (matrix.get(x, y)) {
+                    val start = x
+                    while (x < matrix.width && matrix.get(x, y)) x++
+                    path.append("M$start ${y}h${x - start}v1h-${x - start}z")
+                } else {
+                    x++
+                }
+            }
+        }
+        return svg(matrix.width, matrix.height, fg, bg, path.toString())
+    }
+
+    private fun barcode(content: String, fg: Int, bg: Int): String {
+        val matrix: BitMatrix = Code128Writer().encode(content, BarcodeFormat.CODE_128, 1, 1)
+        val quiet = 10
+        val width = matrix.width + quiet * 2
+        val height = maxOf(30, width / 3)
+        val path = StringBuilder()
+        var x = 0
+        while (x < matrix.width) {
+            if (matrix.get(x, 0)) {
+                val start = x
+                while (x < matrix.width && matrix.get(x, 0)) x++
+                path.append("M${start + quiet} ${quiet}h${x - start}v${height - quiet * 2}h-${x - start}z")
+            } else {
+                x++
+            }
+        }
+        return svg(width, height, fg, bg, path.toString())
+    }
+
+    private fun svg(width: Int, height: Int, fg: Int, bg: Int, path: String): String =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 $width $height\" " +
+            "width=\"${width * 10}\" height=\"${height * 10}\" shape-rendering=\"crispEdges\">\n" +
+            "<rect width=\"$width\" height=\"$height\" fill=\"${hex(bg)}\"/>\n" +
+            "<path fill=\"${hex(fg)}\" d=\"$path\"/>\n" +
+            "</svg>\n"
+
+    private fun hex(color: Int): String = String.format(Locale.US, "#%06X", color and 0xFFFFFF)
+}

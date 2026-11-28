@@ -53,6 +53,32 @@ object FileSaver {
         }
     }
 
+    /** Saves SVG text to Documents/Pure-QR (shared storage, same place as the PDF export). */
+    fun saveSvgToDocuments(context: Context, svg: String, fileName: String): Uri? {
+        val resolver = context.contentResolver
+        val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        } else {
+            MediaStore.Files.getContentUri("external")
+        }
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, "$fileName.svg")
+            put(MediaStore.MediaColumns.MIME_TYPE, "image/svg+xml")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS + "/Pure-QR")
+            }
+        }
+        val uri = resolver.insert(collection, values) ?: return null
+        return try {
+            resolver.openOutputStream(uri)?.use { it.write(svg.toByteArray(Charsets.UTF_8)) }
+            uri
+        } catch (e: Exception) {
+            e.printStackTrace()
+            resolver.delete(uri, null, null)
+            null
+        }
+    }
+
     fun shareQrCode(context: Context, bitmap: Bitmap, fileName: String) {
         val cachePath = File(context.cacheDir, "images")
         cachePath.mkdirs()

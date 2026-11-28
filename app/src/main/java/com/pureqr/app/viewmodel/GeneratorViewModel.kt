@@ -19,6 +19,7 @@ import com.pureqr.app.model.WifiData
 import com.pureqr.app.util.ContactHelper
 import com.pureqr.app.util.ImageLoader
 import com.pureqr.app.util.QrGenerator
+import com.pureqr.app.util.QrSvg
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -211,22 +212,35 @@ class GeneratorViewModel : ViewModel() {
         generateQr()
     }
 
+    private fun contentFor(state: GeneratorUiState): String = when (state.qrType) {
+        QrType.TEXT -> state.textContent
+        QrType.URL -> state.urlContent
+        QrType.WIFI -> QrGenerator.formatWifiContent(state.wifiData)
+        QrType.CONTACT -> QrGenerator.formatVCardContent(state.contactData)
+        QrType.EMAIL -> QrGenerator.formatEmailContent(state.emailData)
+        QrType.SMS -> QrGenerator.formatSmsContent(state.smsData)
+        QrType.PHONE -> QrGenerator.formatPhoneContent(state.phoneContent)
+        QrType.LOCATION -> QrGenerator.formatLocationContent(state.locationData)
+        QrType.EVENT -> QrGenerator.formatEventContent(state.eventData)
+        QrType.CRYPTO -> state.cryptoContent
+        QrType.BARCODE -> state.barcodeContent
+    }
+
+    /** SVG of the current code, or null when there is nothing to encode. */
+    fun buildSvg(): String? {
+        val state = _uiState.value
+        return QrSvg.generate(
+            contentFor(state),
+            isBarcode = state.qrType == QrType.BARCODE,
+            foreground = state.foregroundColor,
+            background = state.backgroundColor
+        )
+    }
+
     private fun generateQr(skipHistory: Boolean = false) {
         viewModelScope.launch {
             val state = _uiState.value
-            val content = when (state.qrType) {
-                QrType.TEXT -> state.textContent
-                QrType.URL -> state.urlContent
-                QrType.WIFI -> QrGenerator.formatWifiContent(state.wifiData)
-                QrType.CONTACT -> QrGenerator.formatVCardContent(state.contactData)
-                QrType.EMAIL -> QrGenerator.formatEmailContent(state.emailData)
-                QrType.SMS -> QrGenerator.formatSmsContent(state.smsData)
-                QrType.PHONE -> QrGenerator.formatPhoneContent(state.phoneContent)
-                QrType.LOCATION -> QrGenerator.formatLocationContent(state.locationData)
-                QrType.EVENT -> QrGenerator.formatEventContent(state.eventData)
-                QrType.CRYPTO -> state.cryptoContent
-                QrType.BARCODE -> state.barcodeContent
-            }
+            val content = contentFor(state)
 
             if (content.isBlank()) {
                 _uiState.update { it.copy(qrBitmap = null) }

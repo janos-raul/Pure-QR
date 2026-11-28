@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.CropOriginal
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Print
@@ -272,6 +273,24 @@ fun GeneratorScreen(
                                 }
                             }
                         }
+                        ExportType.SVG -> {
+                            val svg = viewModel.buildSvg()
+                            val uri = svg?.let { FileSaver.saveSvgToDocuments(context, it, finalName) }
+                            scope.launch {
+                                if (uri != null) {
+                                    val result = snackBarHostState.showSnackbar(
+                                        message = "SVG saved to Documents/Pure-QR: $finalName",
+                                        actionLabel = "Share",
+                                        duration = SnackbarDuration.Long
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) {
+                                        FileSaver.shareFile(context, uri, "image/svg+xml")
+                                    }
+                                } else {
+                                    snackBarHostState.showSnackbar("Could not create SVG")
+                                }
+                            }
+                        }
                         else -> { /* SHARE and PRINT Handled directly in handleImmediateExport */ }
                     }
                 }
@@ -281,7 +300,7 @@ fun GeneratorScreen(
 }
 
 enum class ExportType {
-    SAVE_PNG, SHARE, PDF, PRINT
+    SAVE_PNG, SHARE, PDF, PRINT, SVG
 }
 
 @Composable
@@ -377,6 +396,17 @@ fun QrActionButtons(
             Icon(Icons.Default.PictureAsPdf, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.export_pdf))
+        }
+
+        OutlinedButton(
+            onClick = { onExport(ExportType.SVG) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            enabled = uiState.qrBitmap != null
+        ) {
+            Icon(Icons.Default.Image, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Save as SVG (vector)")
         }
 
         OutlinedButton(
