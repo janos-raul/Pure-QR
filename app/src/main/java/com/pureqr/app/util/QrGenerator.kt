@@ -16,6 +16,7 @@ import com.google.zxing.MultiFormatWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.QrFrame
+import com.pureqr.app.model.QrStyle
 import com.pureqr.app.model.EmailData
 import com.pureqr.app.model.EventData
 import com.pureqr.app.model.LocationData
@@ -32,7 +33,8 @@ object QrGenerator {
         frameType: QrFrame = QrFrame.ROUNDED,
         frameColor: Int = Color.BLACK,
         logo: Bitmap? = null,
-        format: BarcodeFormat = BarcodeFormat.QR_CODE
+        format: BarcodeFormat = BarcodeFormat.QR_CODE,
+        style: QrStyle = QrStyle()
     ): Bitmap? {
         if (content.isEmpty()) return null
         
@@ -55,11 +57,9 @@ object QrGenerator {
             val framePadding = if (hasFrame) (sizePx * 0.15f).toInt() else (sizePx * 0.05f).toInt()
             val qrSize = sizePx - (framePadding * 2)
             
-            val bitMatrix = writer.encode(content, format, qrSize, qrSize, hints)
-            
             val bitmap = createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            
+
             drawBackground(canvas, sizePx.toFloat(), sizePx.toFloat(), backgroundColor, frameType)
 
             if (hasFrame) {
@@ -68,13 +68,18 @@ object QrGenerator {
                 drawGenericFrame(canvas, rect, frameType, frameColor, sizePx.toFloat())
             }
 
-            for (x in 0 until qrSize) {
-                for (y in 0 until qrSize) {
-                    if (bitMatrix.get(x, y)) {
-                        val pixelX = x + framePadding
-                        val pixelY = y + framePadding
-                        if (pixelX < sizePx && pixelY < sizePx) {
-                            bitmap[pixelX, pixelY] = foregroundColor
+            if (format == BarcodeFormat.QR_CODE) {
+                drawStyledModules(canvas, content, hints, framePadding, qrSize, foregroundColor, style)
+            } else {
+                val bitMatrix = writer.encode(content, format, qrSize, qrSize, hints)
+                for (x in 0 until qrSize) {
+                    for (y in 0 until qrSize) {
+                        if (bitMatrix.get(x, y)) {
+                            val pixelX = x + framePadding
+                            val pixelY = y + framePadding
+                            if (pixelX < sizePx && pixelY < sizePx) {
+                                bitmap[pixelX, pixelY] = foregroundColor
+                            }
                         }
                     }
                 }
@@ -89,6 +94,58 @@ object QrGenerator {
             e.printStackTrace()
             null
         }
+    }
+
+    /** Android path that takes module units and scales them to pixels. */
+    private class AndroidSink(val path: android.graphics.Path, val ox: Float, val oy: Float, val m: Float) : PathSink {
+        override fun moveTo(x: Float, y: Float) = path.moveTo(ox + x * m, oy + y * m)
+        override fun lineTo(x: Float, y: Float) = path.lineTo(ox + x * m, oy + y * m)
+        override fun cubicTo(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) =
+            path.cubicTo(ox + x1 * m, oy + y1 * m, ox + x2 * m, oy + y2 * m, ox + x * m, oy + y * m)
+        override fun close() = path.close()
+    }
+
+    /**
+     * Draws the QR modules module by module: whole-pixel module size so the edges stay sharp, one
+     * module of quiet zone on each side, and the three big corner squares in their own shape/colors.
+     */
+    private fun drawStyledModules(
+        canvas: Canvas, content: String, hints: Map<EncodeHintType, Any>,
+        framePadding: Int, area: Int, foreground: Int, style: QrStyle
+    ) {
+        val modHints = hints.toMutableMap().apply { put(EncodeHintType.MARGIN, 0) }
+        // A requested size of 1 makes ZXing return one cell per module
+        val matrix = com.google.zxing.qrcode.QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 1, 1, modHints)
+        val n = matrix.width
+        val cells = n + 2 // one module of quiet zone each side
+        val m = maxOf(1, area / cells)
+        val origin = framePadding + (area - m * cells) / 2f + m
+
+        fun paint(color: Int) = Paint().apply {
+            this.color = color
+            this.style = Paint.Style.FILL
+            isAntiAlias = true
+        }
+
+        val dataPath = android.graphics.Path()
+        val dataSink = AndroidSink(dataPath, origin, origin, m.toFloat())
+        for (y in 0 until n) {
+            for (x in 0 until n) {
+                if (matrix.get(x, y) && !QrShapes.isEye(x, y, n)) QrShapes.module(dataSink, style.module, x, y)
+            }
+        }
+        canvas.drawPath(dataPath, paint(foreground))
+
+        val framePath = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD }
+        val centerPath = android.graphics.Path()
+        val frameSink = AndroidSink(framePath, origin, origin, m.toFloat())
+        val centerSink = AndroidSink(centerPath, origin, origin, m.toFloat())
+        QrShapes.eyes(n).forEach { (pos, right, bottom) ->
+            QrShapes.eyeFrame(frameSink, style.eyeFrame, pos.first, pos.second, right, bottom)
+            QrShapes.eyeCenter(centerSink, style.eyeCenter, pos.first, pos.second, right, bottom)
+        }
+        canvas.drawPath(framePath, paint(style.eyeFrameColor ?: foreground))
+        canvas.drawPath(centerPath, paint(style.eyeCenterColor ?: foreground))
     }
 
     /** Draws a user logo, center-cropped into a rounded square on a background-colored pad. */

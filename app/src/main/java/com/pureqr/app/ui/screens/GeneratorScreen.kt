@@ -58,6 +58,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pureqr.app.R
+import com.pureqr.app.model.EyeCenterShape
+import com.pureqr.app.model.EyeFrameShape
+import com.pureqr.app.model.ModuleShape
+import com.pureqr.app.util.QrShapes
+import com.pureqr.app.util.PathSink
 import com.pureqr.app.util.QrGenerator
 import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
@@ -548,7 +553,7 @@ fun QrCustomizationSection(
     }
 
     val hasLogoTab = uiState.qrType != QrType.BARCODE
-    val tabs = if (hasLogoTab) listOf("Colors", "Frame", "Logo") else listOf("Colors", "Frame")
+    val tabs = if (hasLogoTab) listOf("Colors", "Shape", "Frame", "Logo") else listOf("Colors", "Frame")
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     if (selectedTab >= tabs.size) selectedTab = 0
 
@@ -594,6 +599,9 @@ fun QrCustomizationSection(
                             onPreset = { fg, bg ->
                                 viewModel.updateForegroundColor(fg)
                                 viewModel.updateBackgroundColor(bg)
+                                // A preset restyles the whole code, eyes included
+                                viewModel.setEyeFrameColor(null)
+                                viewModel.setEyeCenterColor(null)
                             }
                         )
                         ColorField(
@@ -607,6 +615,7 @@ fun QrCustomizationSection(
                             onColorSelected = { viewModel.updateBackgroundColor(it) }
                         )
                     }
+                    "Shape" -> ShapeSection(uiState, viewModel)
                     "Frame" -> {
                         FrameSelection(
                             selectedFrame = uiState.frameType,
@@ -1441,4 +1450,100 @@ internal fun qrFilePrefix(type: QrType): String = when (type) {
     QrType.EVENT -> "Event"
     QrType.CRYPTO -> "Crypto"
     QrType.BARCODE -> "Barcode"
+}
+
+private class ComposeSink(
+    val path: androidx.compose.ui.graphics.Path,
+    val ox: Float, val oy: Float, val m: Float
+) : PathSink {
+    override fun moveTo(x: Float, y: Float) = path.moveTo(ox + x * m, oy + y * m)
+    override fun lineTo(x: Float, y: Float) = path.lineTo(ox + x * m, oy + y * m)
+    override fun cubicTo(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) =
+        path.cubicTo(ox + x1 * m, oy + y1 * m, ox + x2 * m, oy + y2 * m, ox + x * m, oy + y * m)
+    override fun close() = path.close()
+}
+
+/** One corner eye of a QR code, drawn from the same geometry the real code uses. */
+@Composable
+private fun EyePreview(frame: EyeFrameShape, center: EyeCenterShape, frameColor: Int, centerColor: Int) {
+    androidx.compose.foundation.Canvas(Modifier.size(44.dp)) {
+        val m = size.width / 7f
+        val ring = androidx.compose.ui.graphics.Path().apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd }
+        val core = androidx.compose.ui.graphics.Path()
+        QrShapes.eyeFrame(ComposeSink(ring, 0f, 0f, m), frame, 0, 0, right = false, bottom = false)
+        QrShapes.eyeCenter(ComposeSink(core, 0f, 0f, m), center, 0, 0, right = false, bottom = false)
+        drawPath(ring, Color(frameColor))
+        drawPath(core, Color(centerColor))
+    }
+}
+
+/** A few data modules in the given shape. */
+@Composable
+private fun ModulePreview(shape: ModuleShape, color: Int) {
+    androidx.compose.foundation.Canvas(Modifier.size(44.dp)) {
+        val m = size.width / 4f
+        val path = androidx.compose.ui.graphics.Path()
+        val sink = ComposeSink(path, 0f, 0f, m)
+        val on = listOf(0 to 0, 1 to 0, 3 to 0, 1 to 1, 2 to 1, 0 to 2, 2 to 2, 3 to 2, 0 to 3, 1 to 3, 3 to 3)
+        on.forEach { (x, y) -> QrShapes.module(sink, shape, x, y) }
+        drawPath(path, Color(color))
+    }
+}
+
+@Composable
+private fun ShapeSection(uiState: GeneratorUiState, viewModel: GeneratorViewModel) {
+    val style = uiState.style
+    val frameColor = style.eyeFrameColor ?: uiState.foregroundColor
+    val centerColor = style.eyeCenterColor ?: uiState.foregroundColor
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Dots", style = MaterialTheme.typography.titleSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(ModuleShape.entries.toList()) { shape ->
+                PreviewTile(
+                    selected = style.module == shape,
+                    description = "${shape.label} dots",
+                    onClick = { viewModel.setModuleShape(shape) }
+                ) { ModulePreview(shape, uiState.foregroundColor) }
+            }
+        }
+
+        Text("Corner border", style = MaterialTheme.typography.titleSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(EyeFrameShape.entries.toList()) { shape ->
+                PreviewTile(
+                    selected = style.eyeFrame == shape,
+                    description = "${shape.label} corner border",
+                    onClick = { viewModel.setEyeFrame(shape) }
+                ) { EyePreview(shape, style.eyeCenter, frameColor, centerColor) }
+            }
+        }
+        ColorField(
+            title = "Border color",
+            color = frameColor,
+            onColorSelected = { viewModel.setEyeFrameColor(it) }
+        )
+
+        Text("Corner center", style = MaterialTheme.typography.titleSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(EyeCenterShape.entries.toList()) { shape ->
+                PreviewTile(
+                    selected = style.eyeCenter == shape,
+                    description = "${shape.label} corner center",
+                    onClick = { viewModel.setEyeCenter(shape) }
+                ) { EyePreview(style.eyeFrame, shape, frameColor, centerColor) }
+            }
+        }
+        ColorField(
+            title = "Center color",
+            color = centerColor,
+            onColorSelected = { viewModel.setEyeCenterColor(it) }
+        )
+
+        Text(
+            "Fancy shapes can be harder for some scanners to read. Test your code before you print it.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }

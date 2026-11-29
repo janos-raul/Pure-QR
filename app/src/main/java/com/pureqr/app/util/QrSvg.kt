@@ -6,6 +6,7 @@ import com.google.zxing.common.BitMatrix
 import com.google.zxing.MultiFormatWriter
 import com.pureqr.app.model.BarcodeKind
 import com.pureqr.app.model.BarcodeShape
+import com.pureqr.app.model.QrStyle
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import java.util.Locale
@@ -17,10 +18,11 @@ import java.util.Locale
 object QrSvg {
 
     /** [kind] is the barcode format, or null for a QR code. */
-    fun generate(content: String, kind: BarcodeKind?, foreground: Int, background: Int): String? {
+    fun generate(content: String, kind: BarcodeKind?, foreground: Int, background: Int, style: QrStyle = QrStyle()): String? {
         if (content.isEmpty()) return null
         return try {
             when {
+                kind == null && style != QrStyle() -> styledQr(content, foreground, background, style)
                 kind == null -> qr(content, foreground, background)
                 kind.shape == BarcodeShape.BARS -> barcode(content, kind.format, foreground, background)
                 else -> matrix(content, kind.format, foreground, background)
@@ -92,6 +94,49 @@ object QrSvg {
             }
         }
         return svg(width, height, fg, bg, path.toString())
+    }
+
+    /** SVG text for paths in module units. */
+    private class SvgSink(val sb: StringBuilder) : PathSink {
+        private fun f(v: Float): String = String.format(Locale.US, "%.3f", v).trimEnd('0').trimEnd('.')
+        override fun moveTo(x: Float, y: Float) { sb.append("M${f(x)} ${f(y)}") }
+        override fun lineTo(x: Float, y: Float) { sb.append("L${f(x)} ${f(y)}") }
+        override fun cubicTo(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) {
+            sb.append("C${f(x1)} ${f(y1)} ${f(x2)} ${f(y2)} ${f(x)} ${f(y)}")
+        }
+        override fun close() { sb.append("Z") }
+    }
+
+    /** A QR code with custom module and eye shapes, drawn from the same geometry as the PNG. */
+    private fun styledQr(content: String, fg: Int, bg: Int, style: QrStyle): String {
+        val hints = mapOf(
+            EncodeHintType.MARGIN to 0,
+            EncodeHintType.CHARACTER_SET to "UTF-8",
+            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M
+        )
+        val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 1, 1, hints)
+        val n = matrix.width
+        val quiet = 1
+        val total = n + quiet * 2
+        val data = StringBuilder()
+        val dataSink = SvgSink(data)
+        for (y in 0 until n) for (x in 0 until n) {
+            if (matrix.get(x, y) && !QrShapes.isEye(x, y, n)) QrShapes.module(dataSink, style.module, x + quiet, y + quiet)
+        }
+        val frame = StringBuilder()
+        val center = StringBuilder()
+        QrShapes.eyes(n).forEach { (pos, right, bottom) ->
+            QrShapes.eyeFrame(SvgSink(frame), style.eyeFrame, pos.first + quiet, pos.second + quiet, right, bottom)
+            QrShapes.eyeCenter(SvgSink(center), style.eyeCenter, pos.first + quiet, pos.second + quiet, right, bottom)
+        }
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 $total $total\" " +
+            "width=\"${total * 10}\" height=\"${total * 10}\">\n" +
+            "<rect width=\"$total\" height=\"$total\" fill=\"${hex(bg)}\"/>\n" +
+            "<path fill=\"${hex(fg)}\" d=\"$data\"/>\n" +
+            "<path fill=\"${hex(style.eyeFrameColor ?: fg)}\" fill-rule=\"evenodd\" d=\"$frame\"/>\n" +
+            "<path fill=\"${hex(style.eyeCenterColor ?: fg)}\" d=\"$center\"/>\n" +
+            "</svg>\n"
     }
 
     private fun svg(width: Int, height: Int, fg: Int, bg: Int, path: String): String =

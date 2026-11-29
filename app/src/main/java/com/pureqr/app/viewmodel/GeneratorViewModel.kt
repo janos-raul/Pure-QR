@@ -23,6 +23,10 @@ import com.pureqr.app.util.ImageLoader
 import com.pureqr.app.util.LogoPreset
 import com.pureqr.app.util.QrGenerator
 import com.pureqr.app.util.QrSvg
+import com.pureqr.app.model.QrStyle
+import com.pureqr.app.model.ModuleShape
+import com.pureqr.app.model.EyeFrameShape
+import com.pureqr.app.model.EyeCenterShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -65,6 +69,7 @@ data class GeneratorUiState(
     val backgroundColor: Int = Color.WHITE,
     val frameType: QrFrame = QrFrame.ROUNDED,
     val frameColor: Int = Color.BLACK,
+    val style: QrStyle = QrStyle(),
     val isGenerating: Boolean = false,
     val scannedUrls: List<String> = emptyList()
 )
@@ -98,7 +103,8 @@ class GeneratorViewModel : ViewModel() {
         foregroundColor = old.foregroundColor,
         backgroundColor = old.backgroundColor,
         frameType = old.frameType,
-        frameColor = old.frameColor
+        frameColor = old.frameColor,
+        style = old.style
     )
 
     fun loadScannedData(type: QrType, data: Any, saveToHistory: Boolean = false) {
@@ -266,6 +272,17 @@ class GeneratorViewModel : ViewModel() {
         generateQr()
     }
 
+    private fun updateStyle(change: (QrStyle) -> QrStyle) {
+        _uiState.update { it.copy(style = change(it.style)) }
+        generateQr()
+    }
+
+    fun setModuleShape(shape: ModuleShape) = updateStyle { it.copy(module = shape) }
+    fun setEyeFrame(shape: EyeFrameShape) = updateStyle { it.copy(eyeFrame = shape) }
+    fun setEyeCenter(shape: EyeCenterShape) = updateStyle { it.copy(eyeCenter = shape) }
+    fun setEyeFrameColor(color: Int?) = updateStyle { it.copy(eyeFrameColor = color) }
+    fun setEyeCenterColor(color: Int?) = updateStyle { it.copy(eyeCenterColor = color) }
+
     fun updateFrameColor(color: Int) {
         _uiState.update { it.copy(frameColor = color) }
         generateQr()
@@ -292,7 +309,8 @@ class GeneratorViewModel : ViewModel() {
             contentFor(state),
             kind = if (state.qrType == QrType.BARCODE) state.barcodeFormat else null,
             foreground = state.foregroundColor,
-            background = state.backgroundColor
+            background = state.backgroundColor,
+            style = state.style
         )
     }
 
@@ -343,7 +361,8 @@ class GeneratorViewModel : ViewModel() {
                         frameColor = state.frameColor,
                         foregroundColor = state.foregroundColor,
                         backgroundColor = state.backgroundColor,
-                        logo = effectiveLogo(state)
+                        logo = effectiveLogo(state),
+                        style = state.style
                     )
                 }
             }
