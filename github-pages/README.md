@@ -29,9 +29,9 @@ Generate high-quality QR codes for:
 - 📊 **Barcodes** (Code 128, EAN, UPC, Code 39, ITF, Data Matrix, Aztec, PDF417)
 
 ### 🎨 Deep Customization
-- **Offline Branding:** Custom Foreground, Background, and Frame colors.
-- **Dynamic Frames:** Multiple styles (Rounded, Thick, Modern, Dotted).
-- **Center Logos:** Ready-made logos or your own image.
+- **Offline Branding:** Custom foreground, background and frame colors, gradients and a transparent background.
+- **Shapes and Frames:** Eight dot styles, corner shapes, five frame styles and an optional phrase such as "SCAN ME".
+- **Center Logos:** Twenty ready-made logos in any color, or your own image.
 
 ---
 
