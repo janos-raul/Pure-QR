@@ -1149,24 +1149,27 @@ fun FrameSelection(
     }
 }
 
-/** A rounded square tile for picking one option by its picture. */
+/**
+ * A rounded square tile for picking one option by its picture. Pass [background] when the picture
+ * must sit on a fixed color (the code's own background), so it stays visible in dark mode too.
+ */
 @Composable
 fun PreviewTile(
     selected: Boolean,
     description: String,
     onClick: () -> Unit,
+    background: Color? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(14.dp)
+    val fill = background
+        ?: if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+        else MaterialTheme.colorScheme.surface
     Box(
         modifier = Modifier
             .size(68.dp)
             .clip(shape)
-            .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                else MaterialTheme.colorScheme.surface,
-                shape
-            )
+            .background(fill, shape)
             .border(
                 width = if (selected) 3.dp else 1.dp,
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
@@ -1570,6 +1573,15 @@ private fun ShapeSection(uiState: GeneratorUiState, viewModel: GeneratorViewMode
     val style = uiState.style
     val frameColor = style.eyeFrameColor ?: uiState.foregroundColor
     val centerColor = style.eyeCenterColor ?: uiState.foregroundColor
+    // Draw the samples on the code's own background, so they look like the real code and stay
+    // readable in dark mode. If the colors are too close to it (or it is see-through), use a neutral.
+    val shown = listOf(uiState.foregroundColor, frameColor, centerColor)
+    val codeBackground = if (style.transparentBackground) android.graphics.Color.WHITE else uiState.backgroundColor
+    val tileBackground = Color(
+        if (shown.all { ColorUtils.calculateContrast(it, codeBackground) >= 2.0 }) codeBackground
+        else if (ColorUtils.calculateLuminance(uiState.foregroundColor) > 0.5) 0xFF202124.toInt()
+        else android.graphics.Color.WHITE
+    )
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Dots", style = MaterialTheme.typography.titleSmall)
@@ -1578,7 +1590,8 @@ private fun ShapeSection(uiState: GeneratorUiState, viewModel: GeneratorViewMode
                 PreviewTile(
                     selected = style.module == shape,
                     description = "${shape.label} dots",
-                    onClick = { viewModel.setModuleShape(shape) }
+                    onClick = { viewModel.setModuleShape(shape) },
+                    background = tileBackground
                 ) { ModulePreview(shape, uiState.foregroundColor) }
             }
         }
@@ -1589,7 +1602,8 @@ private fun ShapeSection(uiState: GeneratorUiState, viewModel: GeneratorViewMode
                 PreviewTile(
                     selected = style.eyeFrame == shape,
                     description = "${shape.label} corner border",
-                    onClick = { viewModel.setEyeFrame(shape) }
+                    onClick = { viewModel.setEyeFrame(shape) },
+                    background = tileBackground
                 ) { EyePreview(shape, style.eyeCenter, frameColor, centerColor) }
             }
         }
@@ -1605,7 +1619,8 @@ private fun ShapeSection(uiState: GeneratorUiState, viewModel: GeneratorViewMode
                 PreviewTile(
                     selected = style.eyeCenter == shape,
                     description = "${shape.label} corner center",
-                    onClick = { viewModel.setEyeCenter(shape) }
+                    onClick = { viewModel.setEyeCenter(shape) },
+                    background = tileBackground
                 ) { EyePreview(style.eyeFrame, shape, frameColor, centerColor) }
             }
         }
