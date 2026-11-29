@@ -79,7 +79,8 @@ class GeneratorViewModel : ViewModel() {
 
     fun setQrType(type: QrType) {
         _uiState.update { it.copy(qrType = type) }
-        generateQr()
+        // Only opening the screen: content the user did not type must not be saved again
+        generateQr(skipHistory = true)
     }
 
     /**
