@@ -52,7 +52,8 @@ import com.pureqr.app.viewmodel.ThemeMode
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
-    onClearHistory: () -> Unit
+    onClearHistory: () -> Unit,
+    onOpenLicenses: () -> Unit
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
@@ -168,6 +169,12 @@ fun SettingsScreen(
                 title = "Terms of Service",
                 subtitle = "The rules for using Pure-QR",
                 onClick = { openLink("https://pure-qr.eu/terms/") }
+            )
+            SettingsItem(
+                icon = Icons.Default.Description,
+                title = "Open source licenses",
+                subtitle = "Libraries built into Pure-QR and their licenses",
+                onClick = onOpenLicenses
             )
         }
     }

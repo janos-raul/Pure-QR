@@ -34,6 +34,7 @@ import com.pureqr.app.model.HistoryItem
 import com.pureqr.app.model.QrType
 import com.pureqr.app.ui.screens.GeneratorScreen
 import com.pureqr.app.ui.screens.HistoryScreen
+import com.pureqr.app.ui.screens.LicensesScreen
 import com.pureqr.app.ui.screens.HomeScreen
 import com.pureqr.app.ui.screens.ScannerScreen
 import com.pureqr.app.ui.screens.SettingsScreen
@@ -248,8 +249,12 @@ fun PureQRApp(
             SettingsScreen(
                 viewModel = settingsViewModel,
                 onBack = { navController.safePopBack() },
-                onClearHistory = { historyViewModel.clearHistory(keepFavorites = false) }
+                onClearHistory = { historyViewModel.clearHistory(keepFavorites = false) },
+                onOpenLicenses = { navController.safeNavigate("licenses") }
             )
+        }
+        composable("licenses") {
+            LicensesScreen(onBack = { navController.safePopBack() })
         }
     }
 }
