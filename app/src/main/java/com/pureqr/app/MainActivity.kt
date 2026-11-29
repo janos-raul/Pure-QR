@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.pureqr.app.model.HistoryItem
+import com.pureqr.app.util.LocationLinkParser
 import com.pureqr.app.model.QrType
 import com.pureqr.app.ui.screens.GeneratorScreen
 import com.pureqr.app.ui.screens.HistoryScreen
@@ -128,8 +129,14 @@ class MainActivity : ComponentActivity() {
         }
         if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             intent.getStringExtra(Intent.EXTRA_TEXT)?.let { sharedText ->
-                val type = if (sharedText.startsWith("http")) QrType.URL else QrType.TEXT
-                viewModel.loadScannedData(type, sharedText, saveToHistory = true)
+                // A place shared from a maps app opens as a Location code, read offline from the text
+                val place = LocationLinkParser.parseShared(sharedText)
+                val type = when {
+                    place != null -> QrType.LOCATION
+                    sharedText.startsWith("http") -> QrType.URL
+                    else -> QrType.TEXT
+                }
+                viewModel.loadScannedData(type, place ?: sharedText, saveToHistory = true)
                 navController.navigate("generator/${type.name}") {
                     popUpTo("home")
                 }

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.CropOriginal
 
 
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.OpenInBrowser
@@ -58,6 +59,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pureqr.app.R
+import com.pureqr.app.model.LocationData
+import com.pureqr.app.util.LocationLinkParser
 import androidx.compose.ui.text.font.FontFamily
 import com.pureqr.app.model.PhraseFont
 import com.pureqr.app.model.EyeCenterShape
@@ -1364,13 +1367,24 @@ fun QrInputFields(
             }
             QrType.LOCATION -> {
                 val d = uiState.locationData
+                LocationPasteButton(onFound = { viewModel.updateLocation(it) })
+                SpacerPadding(12)
+                // Pasting a whole map link into a field works too
+                val fromLink = { text: String ->
+                    text.takeIf { it.length > 8 && it.any { c -> c.isLetter() || c == '/' } }
+                        ?.let { LocationLinkParser.parse(it) }
+                }
                 QrTextField(
-                    d.latitude, { viewModel.updateLocation(d.copy(latitude = it)) }, "Latitude",
+                    d.latitude,
+                    { text -> viewModel.updateLocation(fromLink(text) ?: d.copy(latitude = text)) },
+                    "Latitude",
                     KeyboardType.Decimal, error = d.latitude.isNotBlank() && d.latitude.trim().toDoubleOrNull()?.let { v -> v in -90.0..90.0 } != true
                 )
                 SpacerPadding(12)
                 QrTextField(
-                    d.longitude, { viewModel.updateLocation(d.copy(longitude = it)) }, "Longitude",
+                    d.longitude,
+                    { text -> viewModel.updateLocation(fromLink(text) ?: d.copy(longitude = text)) },
+                    "Longitude",
                     KeyboardType.Decimal, error = d.longitude.isNotBlank() && d.longitude.trim().toDoubleOrNull()?.let { v -> v in -180.0..180.0 } != true
                 )
             }
@@ -1664,5 +1678,47 @@ private fun PhraseSection(
                 }
             }
         }
+    }
+}
+
+/**
+ * Fills latitude and longitude from a copied map link or "lat, lon" text. Everything is read from the
+ * text on the phone; nothing is looked up online, which is why short links cannot be followed.
+ */
+@Composable
+private fun LocationPasteButton(onFound: (LocationData) -> Unit) {
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var message by remember { mutableStateOf<String?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilledTonalButton(
+            onClick = {
+                val text = clipboard.getText()?.text.orEmpty()
+                val found = LocationLinkParser.parse(text)
+                if (found != null) {
+                    onFound(found)
+                    message = null
+                } else {
+                    message = when {
+                        text.isBlank() -> "Nothing copied yet. Copy a map link or coordinates first."
+                        LocationLinkParser.isShortLink(text) ->
+                            "This is a short link, and Pure-QR works offline so it cannot follow it. " +
+                                "Open it in your browser, then copy the full link or the coordinates and paste again."
+                        else -> "No coordinates found in the copied text."
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Paste location link")
+        }
+        Text(
+            message ?: "Copy a link from Google Maps, WhatsApp, Apple Maps or OpenStreetMap, then paste it here. " +
+                "The coordinates are read on your phone.",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (message != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
