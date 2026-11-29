@@ -680,6 +680,8 @@ fun QrCustomizationSection(
                     else -> LogoPicker(
                         qrType = uiState.qrType,
                         choice = uiState.logoChoice,
+                        logoColor = uiState.logoColor,
+                        onLogoColor = { viewModel.setLogoColor(it) },
                         customLogo = uiState.logoBitmap,
                         onSelect = { viewModel.selectLogo(it) },
                         onPickImage = {
@@ -700,6 +702,8 @@ fun QrCustomizationSection(
 private fun LogoPicker(
     qrType: QrType,
     choice: LogoChoice,
+    logoColor: Int?,
+    onLogoColor: (Int?) -> Unit,
     customLogo: Bitmap?,
     onSelect: (LogoChoice) -> Unit,
     onPickImage: () -> Unit
@@ -732,7 +736,7 @@ private fun LogoPicker(
                 )
             }
             LogoPreset.entries.forEach { preset ->
-                val bitmap = remember(preset) { preset.render(context, 112) }
+                val bitmap = remember(preset, logoColor) { preset.render(context, 112, logoColor) }
                 LogoTile(
                     selected = shownPreset == preset,
                     description = preset.label,
@@ -745,33 +749,44 @@ private fun LogoPicker(
                     )
                 }
             }
-            LogoTile(
-                selected = choice == LogoChoice.Custom && customLogo != null,
-                description = "Choose your own image",
-                onClick = onPickImage
-            ) {
-                if (customLogo != null) {
+            // Your own picture shows up as a tile once you have chosen one
+            if (customLogo != null) {
+                LogoTile(
+                    selected = choice == LogoChoice.Custom,
+                    description = "Your own image",
+                    onClick = { onSelect(LogoChoice.Custom) }
+                ) {
                     Image(
                         bitmap = customLogo.asImageBitmap(),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize().padding(4.dp).clip(CircleShape)
                     )
-                } else {
-                    Icon(
-                        Icons.Default.Image,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
                 }
+            }
+        }
+        // A clear button instead of a small tile, so adding your own picture is easy to find
+        FilledTonalButton(onClick = onPickImage, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(if (customLogo != null) "Change your own image" else "Use your own image")
+        }
+        // The color applies to the ready-made logos; a picture of your own keeps its colors
+        if (shownPreset != null) {
+            ColorField(
+                title = "Logo color",
+                color = logoColor ?: shownPreset.color,
+                onColorSelected = { onLogoColor(it) }
+            )
+            if (logoColor != null) {
+                TextButton(onClick = { onLogoColor(null) }) { Text("Back to the original color") }
             }
         }
         Text(
             text = if (autoPreset != null && choice == LogoChoice.Auto)
                 "The ${autoPreset.label} logo is added automatically. Pick another, or the cross to remove it."
             else
-                "Shown in the middle of the code, which stays scannable. Tap the picture tile to use your own image.",
+                "Shown in the middle of the code, which stays scannable. Use the button to add a picture from your phone.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

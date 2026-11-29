@@ -65,6 +65,7 @@ data class GeneratorUiState(
     val qrBitmap: Bitmap? = null,
     val logoBitmap: Bitmap? = null,
     val logoChoice: LogoChoice = LogoChoice.Auto,
+    val logoColor: Int? = null, // null keeps each ready-made logo in its own color
     val qrSize: Int = 512,
     val foregroundColor: Int = Color.BLACK,
     val backgroundColor: Int = Color.WHITE,
@@ -219,7 +220,7 @@ class GeneratorViewModel : ViewModel() {
     }
 
     private var appContext: Context? = null
-    private val presetBitmaps = mutableMapOf<LogoPreset, Bitmap>()
+    private val presetBitmaps = mutableMapOf<Pair<LogoPreset, Int?>, Bitmap>()
 
     /** Needed to draw the ready-made logos. Safe to call on every screen start. */
     fun attachContext(context: Context) {
@@ -236,23 +237,29 @@ class GeneratorViewModel : ViewModel() {
         }
     }
 
+    /** Color of the ready-made logos; null puts each one back to its own color. */
+    fun setLogoColor(color: Int?) {
+        _uiState.update { it.copy(logoColor = color) }
+        generateQr(skipHistory = true)
+    }
+
     fun selectLogo(choice: LogoChoice) {
         _uiState.update { it.copy(logoChoice = choice) }
         generateQr(skipHistory = true)
     }
 
-    private fun presetBitmap(preset: LogoPreset): Bitmap? {
+    private fun presetBitmap(preset: LogoPreset, color: Int?): Bitmap? {
         val context = appContext ?: return null
-        return presetBitmaps.getOrPut(preset) { preset.render(context) }
+        return presetBitmaps.getOrPut(preset to color) { preset.render(context, colorOverride = color) }
     }
 
     /** The logo that is actually drawn for the current state. */
     private fun effectiveLogo(state: GeneratorUiState): Bitmap? {
         if (state.qrType == QrType.BARCODE) return null
         return when (val choice = state.logoChoice) {
-            LogoChoice.Auto -> LogoPreset.defaultFor(state.qrType)?.let { presetBitmap(it) }
+            LogoChoice.Auto -> LogoPreset.defaultFor(state.qrType)?.let { presetBitmap(it, state.logoColor) }
             LogoChoice.None -> null
-            is LogoChoice.Preset -> presetBitmap(choice.preset)
+            is LogoChoice.Preset -> presetBitmap(choice.preset, state.logoColor)
             LogoChoice.Custom -> state.logoBitmap
         }
     }
