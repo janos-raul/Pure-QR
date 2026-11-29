@@ -120,8 +120,11 @@ object QrSvg {
         val total = n + quiet * 2
         val data = StringBuilder()
         val dataSink = SvgSink(data)
+        val has = { cx: Int, cy: Int -> cx in 0 until n && cy in 0 until n && matrix.get(cx, cy) && !QrShapes.isEye(cx, cy, n) }
+        // Shapes are drawn in padded coordinates, so ask about neighbors in padded coordinates too
+        val hasPadded = { cx: Int, cy: Int -> has(cx - quiet, cy - quiet) }
         for (y in 0 until n) for (x in 0 until n) {
-            if (matrix.get(x, y) && !QrShapes.isEye(x, y, n)) QrShapes.module(dataSink, style.module, x + quiet, y + quiet)
+            if (has(x, y)) QrShapes.module(dataSink, style.module, x + quiet, y + quiet, hasPadded)
         }
         val frame = StringBuilder()
         val center = StringBuilder()
@@ -129,13 +132,20 @@ object QrSvg {
             QrShapes.eyeFrame(SvgSink(frame), style.eyeFrame, pos.first + quiet, pos.second + quiet, right, bottom)
             QrShapes.eyeCenter(SvgSink(center), style.eyeCenter, pos.first + quiet, pos.second + quiet, right, bottom)
         }
+        val gradient = style.gradientEnd?.let {
+            "<defs><linearGradient id=\"g\" gradientUnits=\"userSpaceOnUse\" x1=\"$quiet\" y1=\"$quiet\" " +
+                "x2=\"${quiet + n}\" y2=\"${quiet + n}\"><stop offset=\"0\" stop-color=\"${hex(fg)}\"/>" +
+                "<stop offset=\"1\" stop-color=\"${hex(it)}\"/></linearGradient></defs>\n"
+        }.orEmpty()
+        fun fill(color: Int?) = if (color != null) hex(color) else if (gradient.isNotEmpty()) "url(#g)" else hex(fg)
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 $total $total\" " +
             "width=\"${total * 10}\" height=\"${total * 10}\">\n" +
-            "<rect width=\"$total\" height=\"$total\" fill=\"${hex(bg)}\"/>\n" +
-            "<path fill=\"${hex(fg)}\" d=\"$data\"/>\n" +
-            "<path fill=\"${hex(style.eyeFrameColor ?: fg)}\" fill-rule=\"evenodd\" d=\"$frame\"/>\n" +
-            "<path fill=\"${hex(style.eyeCenterColor ?: fg)}\" d=\"$center\"/>\n" +
+            gradient +
+            (if (style.transparentBackground) "" else "<rect width=\"$total\" height=\"$total\" fill=\"${hex(bg)}\"/>\n") +
+            "<path fill=\"${fill(null)}\" d=\"$data\"/>\n" +
+            "<path fill=\"${fill(style.eyeFrameColor)}\" fill-rule=\"evenodd\" d=\"$frame\"/>\n" +
+            "<path fill=\"${fill(style.eyeCenterColor)}\" d=\"$center\"/>\n" +
             "</svg>\n"
     }
 

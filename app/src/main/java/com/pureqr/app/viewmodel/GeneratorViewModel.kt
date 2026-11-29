@@ -282,6 +282,8 @@ class GeneratorViewModel : ViewModel() {
     fun setEyeCenter(shape: EyeCenterShape) = updateStyle { it.copy(eyeCenter = shape) }
     fun setEyeFrameColor(color: Int?) = updateStyle { it.copy(eyeFrameColor = color) }
     fun setEyeCenterColor(color: Int?) = updateStyle { it.copy(eyeCenterColor = color) }
+    fun setGradientEnd(color: Int?) = updateStyle { it.copy(gradientEnd = color) }
+    fun setTransparentBackground(on: Boolean) = updateStyle { it.copy(transparentBackground = on) }
 
     fun updateFrameColor(color: Int) {
         _uiState.update { it.copy(frameColor = color) }

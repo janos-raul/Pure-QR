@@ -54,14 +54,42 @@ object QrShapes {
         polygon(s, pts)
     }
 
-    /** One data module at column [x], row [y]. */
-    fun module(s: PathSink, shape: ModuleShape, x: Int, y: Int) {
+    /**
+     * One data module at column [x], row [y]. [has] tells whether another dark data module sits at a
+     * given column and row, so connected styles (liquid, bars) can join their neighbors.
+     */
+    fun module(s: PathSink, shape: ModuleShape, x: Int, y: Int, has: (Int, Int) -> Boolean = { _, _ -> false }) {
         val fx = x.toFloat()
         val fy = y.toFloat()
+        val left = has(x - 1, y)
+        val right = has(x + 1, y)
+        val up = has(x, y - 1)
+        val down = has(x, y + 1)
         when (shape) {
             ModuleShape.SQUARE -> roundedRect(s, fx, fy, 1f, 1f, 0f, 0f, 0f, 0f)
             ModuleShape.ROUNDED -> roundedRect(s, fx, fy, 1f, 1f, 0.3f, 0.3f, 0.3f, 0.3f)
             ModuleShape.DOT -> roundedRect(s, fx + 0.05f, fy + 0.05f, 0.9f, 0.9f, 0.45f, 0.45f, 0.45f, 0.45f)
+            ModuleShape.LIQUID -> {
+                // A corner is rounded only where no neighbor touches it
+                fun r(a: Boolean, b: Boolean) = if (!a && !b) 0.5f else 0f
+                roundedRect(s, fx, fy, 1f, 1f, r(left, up), r(right, up), r(right, down), r(left, down))
+            }
+            ModuleShape.BARS_H -> {
+                val l = if (left) 0f else 0.45f
+                val r = if (right) 0f else 0.45f
+                roundedRect(s, fx, fy + 0.07f, 1f, 0.86f, l, r, r, l)
+            }
+            ModuleShape.BARS_V -> {
+                val t = if (up) 0f else 0.45f
+                val b = if (down) 0f else 0.45f
+                roundedRect(s, fx + 0.07f, fy, 0.86f, 1f, t, t, b, b)
+            }
+            ModuleShape.DIAMOND -> {
+                val cx = fx + 0.5f
+                val cy = fy + 0.5f
+                polygon(s, listOf(cx to cy - 0.62f, cx + 0.62f to cy, cx to cy + 0.62f, cx - 0.62f to cy))
+            }
+            ModuleShape.SMALL -> roundedRect(s, fx + 0.12f, fy + 0.12f, 0.76f, 0.76f, 0.1f, 0.1f, 0.1f, 0.1f)
         }
     }
 

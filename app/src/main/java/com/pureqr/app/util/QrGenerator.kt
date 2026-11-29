@@ -60,7 +60,9 @@ object QrGenerator {
             val bitmap = createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
 
-            drawBackground(canvas, sizePx.toFloat(), sizePx.toFloat(), backgroundColor, frameType)
+            if (!style.transparentBackground) {
+                drawBackground(canvas, sizePx.toFloat(), sizePx.toFloat(), backgroundColor, frameType)
+            }
 
             if (hasFrame) {
                 val borderMargin = sizePx * 0.05f
@@ -121,20 +123,27 @@ object QrGenerator {
         val m = maxOf(1, area / cells)
         val origin = framePadding + (area - m * cells) / 2f + m
 
-        fun paint(color: Int) = Paint().apply {
-            this.color = color
+        // One gradient across the whole code; eyes without their own color follow it
+        val shader = style.gradientEnd?.let {
+            android.graphics.LinearGradient(
+                origin, origin, origin + m * n, origin + m * n, foreground, it, android.graphics.Shader.TileMode.CLAMP
+            )
+        }
+        fun paint(color: Int?) = Paint().apply {
+            if (color != null) this.color = color else this.shader = shader ?: run { this.color = foreground; null }
             this.style = Paint.Style.FILL
             isAntiAlias = true
         }
 
         val dataPath = android.graphics.Path()
         val dataSink = AndroidSink(dataPath, origin, origin, m.toFloat())
+        val has = { cx: Int, cy: Int -> cx in 0 until n && cy in 0 until n && matrix.get(cx, cy) && !QrShapes.isEye(cx, cy, n) }
         for (y in 0 until n) {
             for (x in 0 until n) {
-                if (matrix.get(x, y) && !QrShapes.isEye(x, y, n)) QrShapes.module(dataSink, style.module, x, y)
+                if (has(x, y)) QrShapes.module(dataSink, style.module, x, y, has)
             }
         }
-        canvas.drawPath(dataPath, paint(foreground))
+        canvas.drawPath(dataPath, paint(null))
 
         val framePath = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD }
         val centerPath = android.graphics.Path()
@@ -144,8 +153,8 @@ object QrGenerator {
             QrShapes.eyeFrame(frameSink, style.eyeFrame, pos.first, pos.second, right, bottom)
             QrShapes.eyeCenter(centerSink, style.eyeCenter, pos.first, pos.second, right, bottom)
         }
-        canvas.drawPath(framePath, paint(style.eyeFrameColor ?: foreground))
-        canvas.drawPath(centerPath, paint(style.eyeCenterColor ?: foreground))
+        canvas.drawPath(framePath, paint(style.eyeFrameColor))
+        canvas.drawPath(centerPath, paint(style.eyeCenterColor))
     }
 
     /** Draws a user logo, center-cropped into a rounded square on a background-colored pad. */

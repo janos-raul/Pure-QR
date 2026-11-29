@@ -609,11 +609,44 @@ fun QrCustomizationSection(
                             color = uiState.foregroundColor,
                             onColorSelected = { viewModel.updateForegroundColor(it) }
                         )
+                        val isQr = uiState.qrType != QrType.BARCODE
+                        if (isQr) {
+                            // Gradient fades the code from the foreground color to a second color
+                            val gradientEnd = uiState.style.gradientEnd
+                            ToggleRow(
+                                title = "Gradient",
+                                checked = gradientEnd != null,
+                                onChange = { on ->
+                                    viewModel.setGradientEnd(if (on) 0xFF1E5BD8.toInt() else null)
+                                }
+                            )
+                            if (gradientEnd != null) {
+                                ColorField(
+                                    title = "Gradient end color",
+                                    color = gradientEnd,
+                                    onColorSelected = { viewModel.setGradientEnd(it) }
+                                )
+                            }
+                        }
                         ColorField(
                             title = "Background color",
                             color = uiState.backgroundColor,
                             onColorSelected = { viewModel.updateBackgroundColor(it) }
                         )
+                        if (isQr) {
+                            ToggleRow(
+                                title = "Transparent background",
+                                checked = uiState.style.transparentBackground,
+                                onChange = { viewModel.setTransparentBackground(it) }
+                            )
+                            if (uiState.style.transparentBackground) {
+                                Text(
+                                    "Saved images keep a see-through background. Place the code on a light surface so it stays readable.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                     "Shape" -> ShapeSection(uiState, viewModel)
                     "Frame" -> {
@@ -1477,15 +1510,16 @@ private fun EyePreview(frame: EyeFrameShape, center: EyeCenterShape, frameColor:
     }
 }
 
-/** A few data modules in the given shape. */
+/** A small sample of data modules in the given shape, so connected styles show how they join. */
 @Composable
 private fun ModulePreview(shape: ModuleShape, color: Int) {
     androidx.compose.foundation.Canvas(Modifier.size(44.dp)) {
-        val m = size.width / 4f
+        val pattern = listOf("11011", "10111", "01110", "11011", "10101")
+        val has = { x: Int, y: Int -> y in pattern.indices && x in 0 until pattern[y].length && pattern[y][x] == '1' }
+        val m = size.width / 5f
         val path = androidx.compose.ui.graphics.Path()
         val sink = ComposeSink(path, 0f, 0f, m)
-        val on = listOf(0 to 0, 1 to 0, 3 to 0, 1 to 1, 2 to 1, 0 to 2, 2 to 2, 3 to 2, 0 to 3, 1 to 3, 3 to 3)
-        on.forEach { (x, y) -> QrShapes.module(sink, shape, x, y) }
+        for (y in pattern.indices) for (x in 0 until 5) if (has(x, y)) QrShapes.module(sink, shape, x, y, has)
         drawPath(path, Color(color))
     }
 }
@@ -1545,5 +1579,20 @@ private fun ShapeSection(uiState: GeneratorUiState, viewModel: GeneratorViewMode
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+@Composable
+private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onChange(!checked) }
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }

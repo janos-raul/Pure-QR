@@ -49,8 +49,9 @@ class QrShapesScanTest {
 
         val data = Path2D.Float()
         val dataSink = AwtSink(data, px.toFloat(), px.toFloat())
+        val has = { cx: Int, cy: Int -> cx in 0 until n && cy in 0 until n && matrix.get(cx, cy) && !QrShapes.isEye(cx, cy, n) }
         for (y in 0 until n) for (x in 0 until n) {
-            if (matrix.get(x, y) && !QrShapes.isEye(x, y, n)) QrShapes.module(dataSink, module, x, y)
+            if (has(x, y)) QrShapes.module(dataSink, module, x, y, has)
         }
         g.fill(data)
 

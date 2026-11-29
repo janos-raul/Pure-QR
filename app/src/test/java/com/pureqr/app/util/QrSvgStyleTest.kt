@@ -35,4 +35,14 @@ class QrSvgStyleTest {
         assertTrue(svg.contains("crispEdges"))
         parse(svg)
     }
+
+    @Test
+    fun gradientAndTransparentBackgroundAreWrittenToSvg() {
+        val style = QrStyle(ModuleShape.LIQUID, gradientEnd = 0x2255CC, transparentBackground = true)
+        val svg = QrSvg.generate("https://example.com", null, 0x000000, 0xFFFFFF, style)!!
+        parse(svg)
+        assertTrue(svg.contains("<linearGradient"))
+        assertTrue(svg.contains("url(#g)"))
+        assertTrue(!svg.contains("<rect"))
+    }
 }

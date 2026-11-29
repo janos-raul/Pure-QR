@@ -4,7 +4,12 @@ package com.pureqr.app.model
 enum class ModuleShape(val label: String) {
     SQUARE("Square"),
     ROUNDED("Rounded"),
-    DOT("Dots")
+    DOT("Dots"),
+    LIQUID("Liquid"),
+    BARS_H("Horizontal bars"),
+    BARS_V("Vertical bars"),
+    DIAMOND("Diamonds"),
+    SMALL("Small squares")
 }
 
 /**
@@ -36,12 +41,15 @@ enum class EyeCenterShape(val label: String) {
 }
 
 /**
- * How the code itself is drawn. A null eye color means "same as the code color".
+ * How the code itself is drawn. A null eye color means "same as the code color". With a
+ * [gradientEnd] color the code (and any eye without its own color) fades from the code color to it.
  */
 data class QrStyle(
     val module: ModuleShape = ModuleShape.SQUARE,
     val eyeFrame: EyeFrameShape = EyeFrameShape.SQUARE,
     val eyeCenter: EyeCenterShape = EyeCenterShape.SQUARE,
     val eyeFrameColor: Int? = null,
-    val eyeCenterColor: Int? = null
+    val eyeCenterColor: Int? = null,
+    val gradientEnd: Int? = null,
+    val transparentBackground: Boolean = false
 )
