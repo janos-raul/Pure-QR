@@ -3,7 +3,7 @@
 All notable changes to Pure-QR are listed here, newest first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.6] - Unreleased
+## [1.6] - 2026-11-29
 
 ### Added
 - **Redesigned Style card** in the generator: frames are shown as small previews, and every color is one row with a swatch that opens a bottom sheet with the palette and the custom picker.
@@ -19,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Opening an item from History no longer saves it again as a new entry at the top.
 - The PDF export no longer stretches wide codes (barcodes) into a square.
 
-## [1.5] - Unreleased
+## [1.5] - 2026-11-28
 
 ### Added
 - New code types: **Email**, **SMS**, **Phone**, **Location** and **Calendar event**. The scanner recognises them and offers a button to open your own email, messaging, dialer, maps or calendar app. Nothing is sent from Pure-QR itself.
