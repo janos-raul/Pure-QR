@@ -734,8 +734,8 @@ private fun LogoPicker(
                 Icon(
                     Icons.Default.Close,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp)
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(26.dp)
                 )
             }
             LogoPreset.entries.forEach { preset ->
@@ -1133,8 +1133,8 @@ fun FrameSelection(
                         Icon(
                             Icons.Default.Close,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(26.dp)
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(30.dp)
                         )
                     } else if (preview != null) {
                         Image(
