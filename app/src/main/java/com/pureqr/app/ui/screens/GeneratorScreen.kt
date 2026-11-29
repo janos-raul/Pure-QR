@@ -904,9 +904,9 @@ private fun Swatch(color: Int, selected: Boolean, description: String, onClick: 
             .size(40.dp)
             .background(Color(color), CircleShape)
             .border(
-                width = if (selected) 3.dp else 1.dp,
+                width = if (selected) 3.dp else 1.5.dp,
                 color = if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outlineVariant,
+                else MaterialTheme.colorScheme.outline,
                 shape = CircleShape
             )
             .clip(CircleShape)
@@ -1050,7 +1050,7 @@ private fun ColorPickerDialog(initial: Int, onDismiss: () -> Unit, onConfirm: (I
                         .fillMaxWidth()
                         .height(56.dp)
                         .background(Color(color), RoundedCornerShape(16.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
                 )
                 val fullHue = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue.value, 1f, 1f)))
                 val hueColors = remember {
@@ -1208,7 +1208,7 @@ fun ColorField(
                 modifier = Modifier
                     .size(32.dp)
                     .background(Color(color), CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
             )
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
