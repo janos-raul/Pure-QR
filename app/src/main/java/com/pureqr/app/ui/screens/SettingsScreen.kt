@@ -511,10 +511,18 @@ fun SettingsItem(
         onClick = { onClick?.invoke() },
         enabled = isClickable,
         shape = RoundedCornerShape(16.dp),
+        // Tappable items get a clearly visible tint and an outline in their own color, so they stand
+        // out from the plain information rows on a light theme too
         color = if (isClickable) {
-            if (isDestructive) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.1f)
-            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)
+            if (isDestructive) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
         } else Color.Transparent,
+        border = if (isClickable) {
+            androidx.compose.foundation.BorderStroke(
+                1.dp,
+                (if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary).copy(alpha = 0.35f)
+            )
+        } else null,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
