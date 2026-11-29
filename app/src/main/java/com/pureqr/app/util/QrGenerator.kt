@@ -96,7 +96,7 @@ object QrGenerator {
 
             if (phrase.isNotBlank() && format == BarcodeFormat.QR_CODE) {
                 val bandColor = if (hasFrame) frameColor else foregroundColor
-                addPhrase(bitmap, phrase.trim(), phraseFont, bandColor, backgroundColor, style.transparentBackground)
+                addPhrase(bitmap, phrase.trim(), phraseFont, bandColor, backgroundColor, style.transparentBackground, frameType)
             } else {
                 bitmap
             }
@@ -109,13 +109,14 @@ object QrGenerator {
     /** Puts a colored band with [phrase] under the finished code and returns the taller bitmap. */
     private fun addPhrase(
         code: Bitmap, phrase: String, font: PhraseFont,
-        bandColor: Int, backgroundColor: Int, transparent: Boolean
+        bandColor: Int, backgroundColor: Int, transparent: Boolean, frameType: QrFrame
     ): Bitmap {
         val w = code.width
         val bandHeight = (w * 0.17f).toInt()
         val result = createBitmap(w, code.height + bandHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(result)
-        if (!transparent) canvas.drawColor(backgroundColor)
+        // Same rounded corners as the code itself, so a square fill never pokes out past them
+        if (!transparent) drawBackground(canvas, w.toFloat(), result.height.toFloat(), backgroundColor, frameType)
         canvas.drawBitmap(code, 0f, 0f, null)
 
         val margin = w * 0.05f
