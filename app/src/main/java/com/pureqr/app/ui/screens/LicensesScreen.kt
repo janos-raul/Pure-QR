@@ -68,6 +68,11 @@ fun LicensesScreen(onBack: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Body(
+                    "\u201cFree\u201d here means freedom, not price: anyone may build, study and change the source. " +
+                        "The official build with updates, the one on Google Play, is a paid app."
+                )
+                Spacer(Modifier.height(8.dp))
+                Body(
                     "Additional permission under GNU GPL version 3 section 7: if you modify this program by linking " +
                         "or combining it with Google ML Kit or Google Play services, the licensors of this program " +
                         "grant you additional permission to convey the resulting work."

@@ -96,6 +96,8 @@ We believe your data belongs to you.
 
 Pure-QR is free software, licensed under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE) and [NOTICE](NOTICE), which also lists the third-party components and gives an additional permission for linking with Google ML Kit.
 
+"Free" here means freedom, not price: you may build, study and change the source. The official build with updates, the one on Google Play, is a paid app.
+
 Copyright (C) 2026 Janos Raul Szabo
 
 Source code published before 28 November 2026 was released under the MIT License, and those copies remain available under it.
