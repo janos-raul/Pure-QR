@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.CropOriginal
 
 
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -57,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pureqr.app.R
+import com.pureqr.app.util.QrGenerator
 import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
@@ -594,27 +596,29 @@ fun QrCustomizationSection(
                                 viewModel.updateBackgroundColor(bg)
                             }
                         )
-                        ColorSelection(
-                            title = "Foreground Color",
-                            selectedColor = uiState.foregroundColor,
+                        ColorField(
+                            title = "Foreground color",
+                            color = uiState.foregroundColor,
                             onColorSelected = { viewModel.updateForegroundColor(it) }
                         )
-                        ColorSelection(
-                            title = "Background Color",
-                            selectedColor = uiState.backgroundColor,
-                            onColorSelected = { viewModel.updateBackgroundColor(it) },
-                            isBackground = true
+                        ColorField(
+                            title = "Background color",
+                            color = uiState.backgroundColor,
+                            onColorSelected = { viewModel.updateBackgroundColor(it) }
                         )
                     }
                     "Frame" -> {
                         FrameSelection(
                             selectedFrame = uiState.frameType,
+                            foreground = uiState.foregroundColor,
+                            background = uiState.backgroundColor,
+                            frameColor = uiState.frameColor,
                             onFrameSelected = { viewModel.updateFrameType(it) }
                         )
                         if (uiState.frameType != QrFrame.NONE) {
-                            ColorSelection(
-                                title = "Frame Color",
-                                selectedColor = uiState.frameColor,
+                            ColorField(
+                                title = "Frame color",
+                                color = uiState.frameColor,
                                 onColorSelected = { viewModel.updateFrameColor(it) }
                             )
                         }
@@ -1021,29 +1025,150 @@ private fun ColorPickerDialog(initial: Int, onDismiss: () -> Unit, onConfirm: (I
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FrameSelection(
     selectedFrame: QrFrame,
+    foreground: Int,
+    background: Int,
+    frameColor: Int,
     onFrameSelected: (QrFrame) -> Unit
 ) {
     Column {
         Text(
-            text = "Frame Style",
+            text = "Frame style",
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(bottom = 10.dp)
         )
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            QrFrame.entries.forEach { frame ->
-                FilterChip(
+        // Each tile draws the real frame around a small sample code, so you see what you pick
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(QrFrame.entries.toList()) { frame ->
+                val preview = remember(frame, foreground, background, frameColor) {
+                    QrGenerator.generateQrCode(
+                        "Pure-QR",
+                        160,
+                        foregroundColor = foreground,
+                        backgroundColor = background,
+                        frameType = frame,
+                        frameColor = frameColor
+                    )
+                }
+                PreviewTile(
                     selected = selectedFrame == frame,
-                    onClick = { onFrameSelected(frame) },
-                    label = { Text(if (frame == QrFrame.NONE) "None" else frame.label.removeSuffix(" Frame")) }
+                    description = frame.label,
+                    onClick = { onFrameSelected(frame) }
+                ) {
+                    if (frame == QrFrame.NONE) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    } else if (preview != null) {
+                        Image(
+                            bitmap = preview.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize().padding(4.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A rounded square tile for picking one option by its picture. */
+@Composable
+fun PreviewTile(
+    selected: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier = Modifier
+            .size(68.dp)
+            .clip(shape)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                else MaterialTheme.colorScheme.surface,
+                shape
+            )
+            .border(
+                width = if (selected) 3.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                shape = shape
+            )
+            .clickable(onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+        content = content
+    )
+}
+
+/**
+ * A color shown as one tidy row: a swatch and its hex value. Tapping it opens a bottom sheet with
+ * the palette and the custom picker, so the card itself stays short.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ColorField(
+    title: String,
+    color: Int,
+    onColorSelected: (Int) -> Unit
+) {
+    var showSheet by remember { mutableStateOf(false) }
+    Surface(
+        onClick = { showSheet = true },
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(Color(color), CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "#%06X".format(color and 0xFFFFFF),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            Icon(
+                Icons.Default.Edit,
+                contentDescription = "Change $title",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+
+    if (showSheet) {
+        ModalBottomSheet(onDismissRequest = { showSheet = false }) {
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 32.dp)
+            ) {
+                ColorSelection(
+                    title = title,
+                    selectedColor = color,
+                    onColorSelected = onColorSelected
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = { showSheet = false }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Done")
+                }
             }
         }
     }
