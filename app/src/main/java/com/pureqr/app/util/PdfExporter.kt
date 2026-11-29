@@ -101,10 +101,11 @@ object PdfExporter {
         }
 
         // Draw QR Bitmap centered
-        val qrSize = (pageWidth * 0.7f) // 70% of page width
-        val left = (pageWidth - qrSize) / 2f
-        val top = (pageHeight - qrSize) / 2f
-        val destRect = RectF(left, top, left + qrSize, top + qrSize)
+        val qrWidth = (pageWidth * 0.7f) // 70% of page width
+        val qrHeight = qrWidth * bitmap.height / bitmap.width // keep the shape: codes with a phrase are taller
+        val left = (pageWidth - qrWidth) / 2f
+        val top = (pageHeight - qrHeight) / 2f
+        val destRect = RectF(left, top, left + qrWidth, top + qrHeight)
         canvas.drawBitmap(bitmap, null, destRect, null)
 
         pdfDocument.finishPage(page)

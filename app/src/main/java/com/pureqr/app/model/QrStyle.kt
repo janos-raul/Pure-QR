@@ -53,3 +53,14 @@ data class QrStyle(
     val gradientEnd: Int? = null,
     val transparentBackground: Boolean = false
 )
+
+/** Fonts for the phrase under a code ("SCAN ME"). [family] is an Android system font family. */
+enum class PhraseFont(val label: String, val family: String, val bold: Boolean) {
+    SANS("Sans", "sans-serif", true),
+    SERIF("Serif", "serif", true),
+    MONO("Mono", "monospace", true),
+    CONDENSED("Condensed", "sans-serif-condensed", true),
+    BLACK("Black", "sans-serif-black", false),
+    CASUAL("Casual", "casual", false),
+    CURSIVE("Cursive", "cursive", false)
+}

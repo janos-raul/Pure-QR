@@ -17,6 +17,7 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrStyle
+import com.pureqr.app.model.PhraseFont
 import com.pureqr.app.model.EmailData
 import com.pureqr.app.model.EventData
 import com.pureqr.app.model.LocationData
@@ -34,7 +35,9 @@ object QrGenerator {
         frameColor: Int = Color.BLACK,
         logo: Bitmap? = null,
         format: BarcodeFormat = BarcodeFormat.QR_CODE,
-        style: QrStyle = QrStyle()
+        style: QrStyle = QrStyle(),
+        phrase: String = "",
+        phraseFont: PhraseFont = PhraseFont.SANS
     ): Bitmap? {
         if (content.isEmpty()) return null
         
@@ -90,12 +93,52 @@ object QrGenerator {
             if (logo != null) {
                 drawLogo(canvas, sizePx.toFloat(), backgroundColor, logo)
             }
-            
-            bitmap
+
+            if (phrase.isNotBlank() && format == BarcodeFormat.QR_CODE) {
+                val bandColor = if (hasFrame) frameColor else foregroundColor
+                addPhrase(bitmap, phrase.trim(), phraseFont, bandColor, backgroundColor, style.transparentBackground)
+            } else {
+                bitmap
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             null
         }
+    }
+
+    /** Puts a colored band with [phrase] under the finished code and returns the taller bitmap. */
+    private fun addPhrase(
+        code: Bitmap, phrase: String, font: PhraseFont,
+        bandColor: Int, backgroundColor: Int, transparent: Boolean
+    ): Bitmap {
+        val w = code.width
+        val bandHeight = (w * 0.17f).toInt()
+        val result = createBitmap(w, code.height + bandHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        if (!transparent) canvas.drawColor(backgroundColor)
+        canvas.drawBitmap(code, 0f, 0f, null)
+
+        val margin = w * 0.05f
+        val band = RectF(margin, code.height.toFloat() - margin * 0.2f, w - margin, (code.height + bandHeight).toFloat() - margin)
+        canvas.drawRoundRect(band, band.height() * 0.28f, band.height() * 0.28f, Paint().apply {
+            color = bandColor
+            isAntiAlias = true
+        })
+
+        val text = Paint().apply {
+            color = if (androidx.core.graphics.ColorUtils.calculateLuminance(bandColor) > 0.5) Color.BLACK else Color.WHITE
+            isAntiAlias = true
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(font.family, if (font.bold) Typeface.BOLD else Typeface.NORMAL)
+            textSize = band.height() * 0.6f
+        }
+        // Shrink long phrases until they fit inside the band
+        val maxWidth = band.width() * 0.9f
+        val measured = text.measureText(phrase)
+        if (measured > maxWidth) text.textSize *= maxWidth / measured
+        val baseline = band.centerY() - (text.descent() + text.ascent()) / 2f
+        canvas.drawText(phrase, band.centerX(), baseline, text)
+        return result
     }
 
     /** Android path that takes module units and scales them to pixels. */

@@ -58,6 +58,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pureqr.app.R
+import androidx.compose.ui.text.font.FontFamily
+import com.pureqr.app.model.PhraseFont
 import com.pureqr.app.model.EyeCenterShape
 import com.pureqr.app.model.EyeFrameShape
 import com.pureqr.app.model.ModuleShape
@@ -443,7 +445,9 @@ fun QrPreviewCard(bitmap: Bitmap?, type: QrType, barcodeKind: BarcodeKind = Barc
             val targetModifier = if (isBarcode) {
                 Modifier.fillMaxWidth().height(280.dp)
             } else {
-                Modifier.size(280.dp)
+                // A phrase under the code makes the picture taller than wide
+                val ratio = bitmap?.let { it.width.toFloat() / it.height } ?: 1f
+                Modifier.width(280.dp).aspectRatio(ratio)
             }
 
             Box(
@@ -662,6 +666,14 @@ fun QrCustomizationSection(
                                 title = "Frame color",
                                 color = uiState.frameColor,
                                 onColorSelected = { viewModel.updateFrameColor(it) }
+                            )
+                        }
+                        if (uiState.qrType != QrType.BARCODE) {
+                            PhraseSection(
+                                phrase = uiState.framePhrase,
+                                font = uiState.phraseFont,
+                                onPhrase = { viewModel.setFramePhrase(it) },
+                                onFont = { viewModel.setPhraseFont(it) }
                             )
                         }
                     }
@@ -1594,5 +1606,48 @@ private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** Text under the code, such as "SCAN ME", in a band that takes the frame color. */
+@Composable
+private fun PhraseSection(
+    phrase: String,
+    font: PhraseFont,
+    onPhrase: (String) -> Unit,
+    onFont: (PhraseFont) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedTextField(
+            value = phrase,
+            onValueChange = onPhrase,
+            label = { Text("Frame phrase") },
+            placeholder = { Text("SCAN ME") },
+            supportingText = { Text("Shown under the code. Leave empty for none.") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (phrase.isNotBlank()) {
+            Text("Phrase font", style = MaterialTheme.typography.titleSmall)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(PhraseFont.entries.toList()) { option ->
+                    FilterChip(
+                        selected = option == font,
+                        onClick = { onFont(option) },
+                        label = {
+                            Text(
+                                option.label,
+                                fontFamily = FontFamily(
+                                    android.graphics.Typeface.create(
+                                        option.family,
+                                        if (option.bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
+                                    )
+                                )
+                            )
+                        }
+                    )
+                }
+            }
+        }
     }
 }

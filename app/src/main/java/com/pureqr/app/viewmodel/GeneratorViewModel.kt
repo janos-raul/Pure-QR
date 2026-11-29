@@ -24,6 +24,7 @@ import com.pureqr.app.util.LogoPreset
 import com.pureqr.app.util.QrGenerator
 import com.pureqr.app.util.QrSvg
 import com.pureqr.app.model.QrStyle
+import com.pureqr.app.model.PhraseFont
 import com.pureqr.app.model.ModuleShape
 import com.pureqr.app.model.EyeFrameShape
 import com.pureqr.app.model.EyeCenterShape
@@ -70,6 +71,8 @@ data class GeneratorUiState(
     val frameType: QrFrame = QrFrame.ROUNDED,
     val frameColor: Int = Color.BLACK,
     val style: QrStyle = QrStyle(),
+    val framePhrase: String = "",
+    val phraseFont: PhraseFont = PhraseFont.SANS,
     val isGenerating: Boolean = false,
     val scannedUrls: List<String> = emptyList()
 )
@@ -104,7 +107,9 @@ class GeneratorViewModel : ViewModel() {
         backgroundColor = old.backgroundColor,
         frameType = old.frameType,
         frameColor = old.frameColor,
-        style = old.style
+        style = old.style,
+        framePhrase = old.framePhrase,
+        phraseFont = old.phraseFont
     )
 
     fun loadScannedData(type: QrType, data: Any, saveToHistory: Boolean = false) {
@@ -277,6 +282,16 @@ class GeneratorViewModel : ViewModel() {
         generateQr()
     }
 
+    fun setFramePhrase(text: String) {
+        _uiState.update { it.copy(framePhrase = text.take(24)) }
+        generateQr()
+    }
+
+    fun setPhraseFont(font: PhraseFont) {
+        _uiState.update { it.copy(phraseFont = font) }
+        generateQr()
+    }
+
     fun setModuleShape(shape: ModuleShape) = updateStyle { it.copy(module = shape) }
     fun setEyeFrame(shape: EyeFrameShape) = updateStyle { it.copy(eyeFrame = shape) }
     fun setEyeCenter(shape: EyeCenterShape) = updateStyle { it.copy(eyeCenter = shape) }
@@ -364,7 +379,9 @@ class GeneratorViewModel : ViewModel() {
                         foregroundColor = state.foregroundColor,
                         backgroundColor = state.backgroundColor,
                         logo = effectiveLogo(state),
-                        style = state.style
+                        style = state.style,
+                        phrase = state.framePhrase,
+                        phraseFont = state.phraseFont
                     )
                 }
             }
