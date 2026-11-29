@@ -3,6 +3,22 @@
 All notable changes to Pure-QR are listed here, newest first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6] - Unreleased
+
+### Added
+- **Redesigned Style card** in the generator: frames are shown as small previews, and every color is one row with a swatch that opens a bottom sheet with the palette and the custom picker.
+- **Shape tab** (QR codes): eight styles for the dots (square, rounded, dots, liquid, horizontal and vertical bars, diamonds, small squares), eight corner border shapes and eight corner center shapes (including sunburst, star, diamond and cross), with their own colors. Every combination is checked to still decode.
+- **Gradient** from the code color to a second color, and a **transparent background** for PNG and SVG.
+- **Frame phrase and font:** an optional text such as "SCAN ME" in a band under the code, in seven fonts. PDF export keeps the picture's proportions.
+- **Logos:** the ready-made logos can be recolored, and there are 11 new ones (Electric, Power, Battery, Light, Chip, Circuit board, Tools, Home, Shop, Star and Heart). Adding your own picture is a clear button.
+- **Location:** a **Paste location link** button and link pasting read the coordinates from Google Maps, WhatsApp, Apple Maps, OpenStreetMap, Waze and geo: links, or plain "lat, lon", offline. A place shared from a maps app opens as a Location code. Short links (maps.app.goo.gl) cannot be followed without internet, and the app says so.
+- **Open source licenses** screen in Settings, with the third-party components and the full Apache 2.0 text, available offline.
+- SVG export now includes the chosen dot and corner shapes, the gradient and the transparent background.
+
+### Fixed
+- Opening an item from History no longer saves it again as a new entry at the top.
+- The PDF export no longer stretches wide codes (barcodes) into a square.
+
 ## [1.5] - Unreleased
 
 ### Added
