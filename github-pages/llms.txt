@@ -14,6 +14,6 @@
 
 - Platform: Android 7.0 and newer.
 - Scan: QR codes and barcodes with the camera, or from a screenshot or photo. Everything is analysed on the device.
-- Create: text, links, WiFi, contacts (vCard), email, SMS, phone, location, calendar events, crypto addresses and barcodes (Code 128, EAN-13, UPC-A, EAN-8, Code 39, ITF, Data Matrix, Aztec, PDF417). Export as PNG, PDF or SVG.
+- Create: text, links, WiFi, contacts (vCard), email, SMS, phone, location, calendar events, crypto addresses and barcodes (Code 128, GS1-128, Code 39, Code 93, Codabar, ITF, ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, ISBN, Data Matrix, Aztec, PDF417). Check digits are added for you. Export as PNG, PDF or SVG, optionally at a print size in mm that all three keep.
 - Payload Inspector: checks the text of every scanned code for scams and tracking and shows one of four risk levels: Low risk, Worth a look, Use caution, High risk. It never opens or looks up the link.
 - Permissions: Camera, to scan. No internet, no contacts.

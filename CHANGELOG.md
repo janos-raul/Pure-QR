@@ -3,6 +3,27 @@
 All notable changes to Pure-QR are listed here, newest first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.7] - Unreleased
+
+### Added
+- **Six more barcode formats:** GS1-128, ITF-14, Code 93, Codabar, UPC-E and ISBN, for 15 in all. The format is picked from a menu grouped into General and logistics, Products and 2D.
+- **Standard digits under EAN and UPC barcodes**, laid out as on retail packaging, and a switch to hide the text under any barcode.
+- **Check digits** are added for EAN, UPC, ITF-14 and the GS1 (01) product number. An ISBN can be typed as ISBN-10 or ISBN-13 and becomes its 978/979 barcode. GS1-128 takes fields such as `(01)…(17)…(10)…` and checks each one.
+- **Print size** for every code: the width in mm (2, 3, 5 or 10 cm, or any width), and for barcodes the bar height too. PNG images carry their print resolution, PDFs place the code at its real size, and SVGs are sized in mm. A warning shows when bars get too thin to scan.
+- **Wallpaper colors** setting (Android 12 and newer), off by default.
+
+### Changed
+- **Indigo Night theme:** a navy dark theme with outlined cards that stand out from the background, a solid indigo Scan card, and a matching light theme. Pure-QR's own colors are used unless you turn on Wallpaper colors.
+- Barcode screens tell you how many digits are still missing, and a compact preview stays visible above the keyboard while you type.
+- Slimmer top bar on the generator screens.
+- Every code opened from the home screen starts from the default style: a gradient or shape picked for one code no longer turns up on the next. The print size is kept.
+- Saved QR images without a print size are 1024 px wide (they were 512 px).
+- Updated build tooling and libraries: Kotlin 2.5, Compose BOM 2026.12 and Gradle 9.9.4.
+
+### Fixed
+- Picking a color preset could leave the preview, and what you saved, in the old colors when the two colors were redrawn out of order.
+- Large Data Matrix, Aztec and PDF417 codes are drawn much faster.
+
 ## [1.6] - 2026-11-29
 
 ### Added

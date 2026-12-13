@@ -47,12 +47,15 @@ Generate high-quality, branded QR codes for:
 - 📇 **Contacts** (vCard format, typed into the form; the app never reads your phonebook)
 - 💰 **Crypto Addresses**
 - ✉️ **Email, SMS, Phone, Location & Calendar Events**
-- 📊 **Barcodes** (Code 128, EAN, UPC, Code 39, ITF, Data Matrix, Aztec, PDF417)
+- 📊 **Barcodes:** Code 128, GS1-128, Code 39, Code 93, Codabar, ITF, ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, ISBN, Data Matrix, Aztec and PDF417. Check digits are added for you, and EAN/UPC codes carry the standard digits under the bars.
 
 ### 🎨 Deep Customization
 - **Offline Branding:** Choose Foreground, Background, and Frame colors.
 - **Dynamic Frames:** Multiple styles including Rounded, Thick, Modern, and Dotted.
-- **Center Logos:** Pick a ready-made logo (Link, Location, Email, Phone, Chat, WiFi, Contact, Payment, Bitcoin) or use your own image.
+- **Shapes & Effects:** Dot and corner shapes, gradients, a transparent background and a frame phrase such as "SCAN ME".
+- **Center Logos:** Pick one of 20 ready-made logos in any color, or use your own image.
+- **Print Size:** Set the real width in mm (and the bar height for barcodes). PNG, PDF and SVG print at exactly that size.
+- **Indigo Night Theme:** A navy dark theme and a light theme, or your wallpaper colors on Android 12 and newer.
 
 ### 🗂 History
 - **Search & Favorites:** Find past codes and pin the ones you want to keep.
@@ -60,7 +63,7 @@ Generate high-quality, branded QR codes for:
 
 ### 📤 System Integration
 - **Share-to-QR:** Generate codes directly from your browser or other apps via the Android Share sheet.
-- **Export Formats:** Save as high-resolution PNG, professional PDF, or scalable SVG.
+- **Export Formats:** Save as high-resolution PNG (with its print resolution), PDF at the real size, or scalable SVG in mm.
 
 ---
 

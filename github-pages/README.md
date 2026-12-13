@@ -26,12 +26,14 @@ Generate high-quality QR codes for:
 - 📇 **Contacts** (vCard)
 - 💰 **Crypto Addresses**
 - ✉️ **Email, SMS, Phone, Location & Calendar Events**
-- 📊 **Barcodes** (Code 128, EAN, UPC, Code 39, ITF, Data Matrix, Aztec, PDF417)
+- 📊 **Barcodes** (Code 128, GS1-128, Code 39, Code 93, Codabar, ITF, ITF-14, EAN-13, EAN-8, UPC-A, UPC-E, ISBN, Data Matrix, Aztec, PDF417), with check digits added for you
 
 ### 🎨 Deep Customization
 - **Offline Branding:** Custom foreground, background and frame colors, gradients and a transparent background.
 - **Shapes and Frames:** Eight dot styles, corner shapes, five frame styles and an optional phrase such as "SCAN ME".
 - **Center Logos:** Twenty ready-made logos in any color, or your own image.
+- **Print Size:** The real width in mm (and bar height for barcodes); PNG, PDF and SVG print at exactly that size.
+- **Indigo Night Theme:** A navy dark theme and a light theme, or your wallpaper colors on Android 12 and newer.
 
 ---
 
