@@ -34,14 +34,13 @@ class HistoryDataStore(private val context: Context) {
             val currentHistoryJson = preferences[HISTORY_KEY] ?: "[]"
             val currentHistory = parseHistoryJson(currentHistoryJson).toMutableList()
             
-            // Check for duplicates (same content and type)
-            val existingIndex = currentHistory.indexOfFirst { it.content == item.content && it.type == item.type && it.format == item.format }
-            var newItem = item
-            if (existingIndex != -1) {
-                // Keep the star when the same code is saved again
-                newItem = item.copy(isFavorite = currentHistory[existingIndex].isFavorite)
-                currentHistory.removeAt(existingIndex)
+            // The entry this one updates (same id: the code still being edited) and any copy of
+            // the same code go away; the newest takes the top, keeping a star either one had
+            val replaced = currentHistory.filter {
+                it.id == item.id || (it.content == item.content && it.type == item.type && it.format == item.format)
             }
+            val newItem = item.copy(isFavorite = item.isFavorite || replaced.any { it.isFavorite })
+            currentHistory.removeAll(replaced)
             
             currentHistory.add(0, newItem) // Add to the top
             

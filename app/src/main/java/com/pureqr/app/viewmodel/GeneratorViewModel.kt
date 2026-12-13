@@ -16,6 +16,7 @@ import com.pureqr.app.model.EventData
 import com.pureqr.app.model.LocationData
 import com.pureqr.app.model.SmsData
 import com.pureqr.app.model.HistoryItem
+import java.util.UUID
 //import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
@@ -107,6 +108,16 @@ class GeneratorViewModel : ViewModel() {
     /** A cancelled drawing still owes a history save: the one that replaces it makes it. */
     private var historyPending = false
 
+    /**
+     * The History entry of the code being edited. Every save while typing replaces this one entry,
+     * so a pause halfway (a title typed, the date not yet) leaves no partial copies behind. A new
+     * entry starts with a new screen, an emptied form, or after the code is saved, shared or printed.
+     */
+    private var historyEntryId: String? = null
+
+    /** The entry waiting out the debounce, so it can be written at once when the code is exported. */
+    private var pendingHistoryItem: HistoryItem? = null
+
     fun setQrType(type: QrType) {
         _uiState.update { it.copy(qrType = type) }
         // Only opening the screen: content the user did not type must not be saved again
@@ -119,6 +130,7 @@ class GeneratorViewModel : ViewModel() {
      * code would otherwise turn up, unasked, on the next).
      */
     fun startNew(type: QrType) {
+        startNewHistoryEntry()
         _uiState.update { fresh(it, type) }
         generateQr(skipHistory = true)
     }
@@ -130,6 +142,7 @@ class GeneratorViewModel : ViewModel() {
     )
 
     fun loadScannedData(type: QrType, data: Any, saveToHistory: Boolean = false) {
+        startNewHistoryEntry()
         _uiState.update { old ->
             val state = fresh(old, type)
             val newState = when (type) {
@@ -390,6 +403,7 @@ class GeneratorViewModel : ViewModel() {
 
             if (content.isBlank()) {
                 historyPending = false
+                historyEntryId = null // what is typed next is another code
                 _uiState.update { it.copy(qrBitmap = null, barcodeLayout = null, imageDpi = null, isGenerating = false) }
                 return@launch
             }
@@ -468,16 +482,29 @@ class GeneratorViewModel : ViewModel() {
 
     private fun scheduleSaveToHistory(content: String, type: QrType, format: String?) {
         historySaveJob?.cancel()
+        val id = historyEntryId ?: UUID.randomUUID().toString().also { historyEntryId = it }
+        pendingHistoryItem = HistoryItem(id = id, content = content, type = type, isGenerated = true, format = format)
         historySaveJob = viewModelScope.launch {
             delay(2000) // Debounce 2 seconds
-            onSaveToHistory?.invoke(
-                HistoryItem(
-                    content = content,
-                    type = type,
-                    isGenerated = true,
-                    format = format
-                )
-            )
+            writePendingHistory()
         }
     }
+
+    private fun writePendingHistory() {
+        pendingHistoryItem?.let { onSaveToHistory?.invoke(it) }
+        pendingHistoryItem = null
+    }
+
+    /** Writes a waiting save now; the next save makes a new History entry. */
+    private fun startNewHistoryEntry() {
+        historySaveJob?.cancel()
+        writePendingHistory()
+        historyEntryId = null
+    }
+
+    /**
+     * The code was saved, shared or printed: it goes to History as it is now, and later edits
+     * become a new entry instead of changing the one that matches the exported file.
+     */
+    fun commitHistoryEntry() = startNewHistoryEntry()
 }

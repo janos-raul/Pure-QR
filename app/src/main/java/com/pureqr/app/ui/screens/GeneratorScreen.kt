@@ -125,10 +125,12 @@ fun GeneratorScreen(
 
             when (selectedType) {
                 ExportType.PRINT -> {
+                    viewModel.commitHistoryEntry()
                     val uri = PdfExporter.generateQrPdf(context, bitmap, title, defaultName, uiState.imageDpi)
                     uri?.let { PdfExporter.printPdf(context, it, defaultName) }
                 }
                 ExportType.SHARE -> {
+                    viewModel.commitHistoryEntry()
                     FileSaver.shareQrCode(context, bitmap, defaultName, uiState.imageDpi)
                 }
                 else -> {
@@ -263,6 +265,7 @@ fun GeneratorScreen(
             onConfirm = { fileName ->
                 val currentExportType = exportType
                 showNamingDialog = false
+                viewModel.commitHistoryEntry()
                 val finalName = "QR_${defaultNamePrefix}_$fileName"
                 
                 if (currentExportType != null) {

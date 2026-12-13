@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Updated build tooling and libraries: Kotlin 2.5, Compose BOM 2026.12 and Gradle 9.9.4.
 
 ### Fixed
+- History no longer fills up with half-typed copies of a code when you pause while typing. The code you are editing stays one entry that updates as you type; saving, sharing or printing it, emptying the form or opening another screen starts a new one.
 - Picking a color preset could leave the preview, and what you saved, in the old colors when the two colors were redrawn out of order.
 - Large Data Matrix, Aztec and PDF417 codes are drawn much faster.
 
