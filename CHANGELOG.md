@@ -3,7 +3,7 @@
 All notable changes to Pure-QR are listed here, newest first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.7] - Unreleased
+## [1.7] - 2026-12-13
 
 ### Added
 - **Six more barcode formats:** GS1-128, ITF-14, Code 93, Codabar, UPC-E and ISBN, for 15 in all. The format is picked from a menu grouped into General and logistics, Products and 2D.
