@@ -98,6 +98,15 @@ class GeneratorViewModel : ViewModel() {
     var onSaveToHistory: ((HistoryItem) -> Unit)? = null
     private var historySaveJob: Job? = null
 
+    /**
+     * The drawing in progress. A new one cancels it: two quick changes (a color preset sets the
+     * foreground and then the background) would otherwise race, and the older picture could land last.
+     */
+    private var generateJob: Job? = null
+
+    /** A cancelled drawing still owes a history save: the one that replaces it makes it. */
+    private var historyPending = false
+
     fun setQrType(type: QrType) {
         _uiState.update { it.copy(qrType = type) }
         // Only opening the screen: content the user did not type must not be saved again
@@ -373,12 +382,15 @@ class GeneratorViewModel : ViewModel() {
     }
 
     private fun generateQr(skipHistory: Boolean = false) {
-        viewModelScope.launch {
+        if (!skipHistory) historyPending = true
+        generateJob?.cancel()
+        generateJob = viewModelScope.launch {
             val state = _uiState.value
             val content = contentFor(state)
 
             if (content.isBlank()) {
-                _uiState.update { it.copy(qrBitmap = null, barcodeLayout = null, imageDpi = null) }
+                historyPending = false
+                _uiState.update { it.copy(qrBitmap = null, barcodeLayout = null, imageDpi = null, isGenerating = false) }
                 return@launch
             }
 
@@ -447,7 +459,8 @@ class GeneratorViewModel : ViewModel() {
             if (layout == null && bitmap != null) dpi = QrGenerator.dpiFor(bitmap.width, state.qrWidthMm)
             _uiState.update { it.copy(qrBitmap = bitmap, barcodeLayout = layout, imageDpi = dpi, isGenerating = false) }
 
-            if (!skipHistory) {
+            if (historyPending) {
+                historyPending = false
                 scheduleSaveToHistory(content, state.qrType, state.barcodeFormat.name.takeIf { state.qrType == QrType.BARCODE })
             }
         }
