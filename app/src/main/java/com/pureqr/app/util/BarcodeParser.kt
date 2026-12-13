@@ -26,7 +26,10 @@ object BarcodeParser {
 
     fun parseBarcode(barcode: Barcode): Pair<QrType, Any>? {
         val raw = barcode.rawValue ?: ""
-        val kind = BarcodeKind.fromMlKitFormat(barcode.format)
+        // A 14-digit ITF with a valid check digit is a carton code (ITF-14): it opens with its bearer bars
+        val kind = BarcodeKind.fromMlKitFormat(barcode.format)?.let {
+            if (it == BarcodeKind.ITF && raw.length == 14 && BarcodeKind.ITF_14.check(raw).content == raw) BarcodeKind.ITF_14 else it
+        }
 
         // 1D barcodes (and the ones we cannot generate) are kept as barcodes with their format
         if (kind != null && kind.shape == BarcodeShape.BARS) {

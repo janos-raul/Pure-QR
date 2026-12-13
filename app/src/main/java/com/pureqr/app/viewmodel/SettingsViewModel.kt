@@ -44,6 +44,20 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // Eager, so the first frame already has the right colors
+    val wallpaperColors: StateFlow<Boolean> = settingsDataStore.wallpaperColors
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false
+        )
+
+    fun setWallpaperColors(on: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.saveWallpaperColors(on)
+        }
+    }
+
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
             settingsDataStore.saveThemeMode(mode)

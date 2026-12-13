@@ -15,7 +15,15 @@ import java.io.OutputStream
 
 object FileSaver {
 
-    fun saveQrToGallery(context: Context, bitmap: Bitmap, fileName: String): Uri? {
+    /** PNG bytes of [bitmap]; with [dpi], the resolution is written in, so it prints at its real size. */
+    fun pngBytes(bitmap: Bitmap, dpi: Float? = null): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        val bytes = out.toByteArray()
+        return if (dpi != null) PngDpi.withDpi(bytes, dpi) else bytes
+    }
+
+    fun saveQrToGallery(context: Context, bitmap: Bitmap, fileName: String, dpi: Float? = null): Uri? {
         val resolver = context.contentResolver
         val imageCollection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
@@ -36,9 +44,7 @@ object FileSaver {
 
         try {
             val outputStream: OutputStream? = resolver.openOutputStream(imageUri)
-            outputStream?.use {
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-            }
+            outputStream?.use { it.write(pngBytes(bitmap, dpi)) }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 contentValues.clear()
@@ -79,13 +85,11 @@ object FileSaver {
         }
     }
 
-    fun shareQrCode(context: Context, bitmap: Bitmap, fileName: String) {
+    fun shareQrCode(context: Context, bitmap: Bitmap, fileName: String, dpi: Float? = null) {
         val cachePath = File(context.cacheDir, "images")
         cachePath.mkdirs()
         val file = File(cachePath, "$fileName.png")
-        val fileOutputStream = FileOutputStream(file)
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, fileOutputStream)
-        fileOutputStream.close()
+        FileOutputStream(file).use { it.write(pngBytes(bitmap, dpi)) }
 
         val contentUri = FileProvider.getUriForFile(
             context,

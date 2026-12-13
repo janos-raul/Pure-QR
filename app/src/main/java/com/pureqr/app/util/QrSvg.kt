@@ -2,7 +2,6 @@ package com.pureqr.app.util
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
-import com.google.zxing.common.BitMatrix
 import com.google.zxing.MultiFormatWriter
 import com.pureqr.app.model.BarcodeKind
 import com.pureqr.app.model.BarcodeShape
@@ -17,15 +16,27 @@ import java.util.Locale
  */
 object QrSvg {
 
-    /** [kind] is the barcode format, or null for a QR code. */
-    fun generate(content: String, kind: BarcodeKind?, foreground: Int, background: Int, style: QrStyle = QrStyle()): String? {
+    /**
+     * [kind] is the barcode format, or null for a QR code. A linear barcode is drawn from its
+     * [layout] (sized in mm, with its digits); without one, the standard size is used. Other codes
+     * are [widthMm] wide when a print size is set (quiet zone included), else 10 px per module.
+     */
+    fun generate(
+        content: String,
+        kind: BarcodeKind?,
+        foreground: Int,
+        background: Int,
+        style: QrStyle = QrStyle(),
+        layout: BarcodeLayout? = null,
+        widthMm: Float? = null
+    ): String? {
         if (content.isEmpty()) return null
         return try {
             when {
-                kind == null && style != QrStyle() -> styledQr(content, foreground, background, style)
-                kind == null -> qr(content, foreground, background)
-                kind.shape == BarcodeShape.BARS -> barcode(content, kind.format, foreground, background)
-                else -> matrix(content, kind.format, foreground, background)
+                kind == null && style != QrStyle() -> styledQr(content, foreground, background, style, widthMm)
+                kind == null -> qr(content, foreground, background, widthMm)
+                kind.shape == BarcodeShape.BARS -> barcode(layout ?: BarcodeLayout.build(kind, content), foreground, background)
+                else -> matrix(content, kind.format, foreground, background, widthMm)
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -33,7 +44,7 @@ object QrSvg {
         }
     }
 
-    private fun qr(content: String, fg: Int, bg: Int): String {
+    private fun qr(content: String, fg: Int, bg: Int, widthMm: Float?): String {
         val hints = mapOf(
             EncodeHintType.MARGIN to 4,
             EncodeHintType.CHARACTER_SET to "UTF-8",
@@ -54,11 +65,11 @@ object QrSvg {
                 }
             }
         }
-        return svg(matrix.width, matrix.height, fg, bg, path.toString())
+        return svg(matrix.width, matrix.height, fg, bg, path.toString(), widthMm)
     }
 
     /** 2D symbols (Data Matrix, Aztec, PDF417): one square per module, like the QR code. */
-    private fun matrix(content: String, format: BarcodeFormat, fg: Int, bg: Int): String {
+    private fun matrix(content: String, format: BarcodeFormat, fg: Int, bg: Int, widthMm: Float?): String {
         val hints = mapOf(EncodeHintType.MARGIN to 4, EncodeHintType.CHARACTER_SET to "UTF-8")
         val matrix = MultiFormatWriter().encode(content, format, 1, 1, hints)
         val path = StringBuilder()
@@ -74,27 +85,28 @@ object QrSvg {
                 }
             }
         }
-        return svg(matrix.width, matrix.height, fg, bg, path.toString())
+        return svg(matrix.width, matrix.height, fg, bg, path.toString(), widthMm)
     }
 
-    private fun barcode(content: String, format: BarcodeFormat, fg: Int, bg: Int): String {
-        val matrix: BitMatrix = MultiFormatWriter().encode(content, format, 1, 1)
-        val quiet = 10
-        val width = matrix.width + quiet * 2
-        val height = maxOf(30, width / 3)
+    /** A linear barcode at its printed size: bars as one path, the digits as text, in module units. */
+    private fun barcode(layout: BarcodeLayout, fg: Int, bg: Int): String {
+        fun f(v: Float): String = String.format(Locale.US, "%.3f", v).trimEnd('0').trimEnd('.')
         val path = StringBuilder()
-        var x = 0
-        while (x < matrix.width) {
-            if (matrix.get(x, 0)) {
-                val start = x
-                while (x < matrix.width && matrix.get(x, 0)) x++
-                path.append("M${start + quiet} ${quiet}h${x - start}v${height - quiet * 2}h-${x - start}z")
-            } else {
-                x++
-            }
+        layout.bars.forEach { b -> path.append("M${f(b.x)} ${f(b.y)}h${f(b.w)}v${f(b.h)}h-${f(b.w)}z") }
+        val texts = layout.texts.joinToString("") { t ->
+            "<text x=\"${f(t.x)}\" y=\"${f(t.baseline)}\" font-size=\"${f(t.size)}\">${escape(t.text)}</text>\n"
         }
-        return svg(width, height, fg, bg, path.toString())
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${f(layout.width)} ${f(layout.height)}\" " +
+            "width=\"${f(layout.widthMm)}mm\" height=\"${f(layout.heightMm)}mm\" shape-rendering=\"crispEdges\">\n" +
+            "<rect width=\"${f(layout.width)}\" height=\"${f(layout.height)}\" fill=\"${hex(bg)}\"/>\n" +
+            "<path fill=\"${hex(fg)}\" d=\"$path\"/>\n" +
+            (if (texts.isEmpty()) "" else "<g fill=\"${hex(fg)}\" font-family=\"OCR-B, 'Courier New', monospace\" text-anchor=\"middle\">\n$texts</g>\n") +
+            "</svg>\n"
     }
+
+    private fun escape(text: String): String =
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     /** SVG text for paths in module units. */
     private class SvgSink(val sb: StringBuilder) : PathSink {
@@ -108,7 +120,7 @@ object QrSvg {
     }
 
     /** A QR code with custom module and eye shapes, drawn from the same geometry as the PNG. */
-    private fun styledQr(content: String, fg: Int, bg: Int, style: QrStyle): String {
+    private fun styledQr(content: String, fg: Int, bg: Int, style: QrStyle, widthMm: Float?): String {
         val hints = mapOf(
             EncodeHintType.MARGIN to 0,
             EncodeHintType.CHARACTER_SET to "UTF-8",
@@ -140,7 +152,7 @@ object QrSvg {
         fun fill(color: Int?) = if (color != null) hex(color) else if (gradient.isNotEmpty()) "url(#g)" else hex(fg)
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 $total $total\" " +
-            "width=\"${total * 10}\" height=\"${total * 10}\">\n" +
+            "${size(total, total, widthMm)}>\n" +
             gradient +
             (if (style.transparentBackground) "" else "<rect width=\"$total\" height=\"$total\" fill=\"${hex(bg)}\"/>\n") +
             "<path fill=\"${fill(null)}\" d=\"$data\"/>\n" +
@@ -149,10 +161,17 @@ object QrSvg {
             "</svg>\n"
     }
 
-    private fun svg(width: Int, height: Int, fg: Int, bg: Int, path: String): String =
+    /** The svg element's width and height: [widthMm] wide in mm, or 10 px per module without it. */
+    private fun size(width: Int, height: Int, widthMm: Float?): String =
+        if (widthMm == null) "width=\"${width * 10}\" height=\"${height * 10}\""
+        else "width=\"${mm(widthMm)}mm\" height=\"${mm(widthMm * height / width)}mm\""
+
+    private fun mm(v: Float) = String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
+
+    private fun svg(width: Int, height: Int, fg: Int, bg: Int, path: String, widthMm: Float?): String =
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 $width $height\" " +
-            "width=\"${width * 10}\" height=\"${height * 10}\" shape-rendering=\"crispEdges\">\n" +
+            "${size(width, height, widthMm)} shape-rendering=\"crispEdges\">\n" +
             "<rect width=\"$width\" height=\"$height\" fill=\"${hex(bg)}\"/>\n" +
             "<path fill=\"${hex(fg)}\" d=\"$path\"/>\n" +
             "</svg>\n"

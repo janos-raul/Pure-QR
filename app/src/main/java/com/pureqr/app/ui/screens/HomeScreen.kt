@@ -1,5 +1,7 @@
 package com.pureqr.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import com.pureqr.app.ui.theme.brandFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -95,11 +97,11 @@ fun HomeScreen(
 
 @Composable
 fun ScannerCard(onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val (brand, onBrand) = brandFill()
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        colors = CardDefaults.cardColors(containerColor = brand),
         modifier = Modifier
             .fillMaxWidth()
             .height(132.dp)
@@ -107,7 +109,6 @@ fun ScannerCard(onClick: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
                 .padding(24.dp)
         ) {
             Row(
@@ -116,14 +117,14 @@ fun ScannerCard(onClick: () -> Unit) {
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = colors.onPrimary.copy(alpha = 0.2f),
+                    color = onBrand.copy(alpha = 0.16f),
                     modifier = Modifier.size(64.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.QrCodeScanner,
                             contentDescription = null,
-                            tint = colors.onPrimary,
+                            tint = onBrand,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -136,19 +137,19 @@ fun ScannerCard(onClick: () -> Unit) {
                         text = "Scan QR Code",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = colors.onPrimary
+                        color = onBrand
                     )
                     Text(
                         text = "Camera or image, checked locally",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onPrimary.copy(alpha = 0.85f)
+                        color = onBrand.copy(alpha = 0.85f)
                     )
                 }
 
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
-                    tint = colors.onPrimary
+                    tint = onBrand
                 )
             }
         }
@@ -164,14 +165,11 @@ fun QrTypeCard(
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            // Opaque (the 60% tint blended onto the background): a translucent fill lets the card's
-            // own shadow show through as a faint rectangle behind the label
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-                .copy(alpha = 0.6f)
-                .compositeOver(MaterialTheme.colorScheme.background)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        // One clear step above the background with a fine outline: the cards stand out in the dark
+        // too, without the shadows that dark backgrounds swallow
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(72.dp)

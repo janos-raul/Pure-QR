@@ -9,7 +9,6 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.set
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
@@ -76,15 +75,22 @@ object QrGenerator {
             if (format == BarcodeFormat.QR_CODE) {
                 drawStyledModules(canvas, content, hints, framePadding, qrSize, foregroundColor, style)
             } else {
-                val bitMatrix = writer.encode(content, format, qrSize, qrSize, hints)
-                for (x in 0 until qrSize) {
-                    for (y in 0 until qrSize) {
-                        if (bitMatrix.get(x, y)) {
-                            val pixelX = x + framePadding
-                            val pixelY = y + framePadding
-                            if (pixelX < sizePx && pixelY < sizePx) {
-                                bitmap[pixelX, pixelY] = foregroundColor
-                            }
+                // The smallest matrix (one cell per module), then one square per dark module: fast
+                // at print sizes, where setting pixels one by one took seconds.
+                val matrix = writer.encode(content, format, 0, 0, hints)
+                val scale = minOf(qrSize.toFloat() / matrix.width, qrSize.toFloat() / matrix.height)
+                val left = framePadding + (qrSize - matrix.width * scale) / 2f
+                val top = framePadding + (qrSize - matrix.height * scale) / 2f
+                val paint = Paint().apply { color = foregroundColor; isAntiAlias = false } // FILL is the default style
+                for (y in 0 until matrix.height) {
+                    for (x in 0 until matrix.width) {
+                        if (matrix.get(x, y)) {
+                            // Rounded edges, so neighbouring squares meet without gaps
+                            canvas.drawRect(
+                                Math.round(left + x * scale).toFloat(), Math.round(top + y * scale).toFloat(),
+                                Math.round(left + (x + 1) * scale).toFloat(), Math.round(top + (y + 1) * scale).toFloat(),
+                                paint
+                            )
                         }
                     }
                 }
@@ -287,10 +293,81 @@ object QrGenerator {
         }
     }
 
+    /** A drawn linear barcode and the resolution it was drawn at, so it prints at its real size. */
+    data class BarcodeImage(val bitmap: Bitmap, val dpi: Float)
+
+    /** QR codes and 2D barcodes given a print size are drawn at about this resolution. */
+    const val PRINT_DPI = 600f
+
+    /** Limits for a code drawn at a print size: a 400 mm poster code still fits in memory. */
+    private const val MIN_PRINT_PX = 256
+    private const val MAX_PRINT_PX = 2400
+
     /**
-     * Draws a barcode: stripes with the text below (EAN, UPC, Code 128, Code 39, ITF), or a wide
-     * stacked symbol (PDF417, no text). [width] and [height] are the wanted size of the symbol.
+     * The image width in pixels to draw a code that prints [widthMm] wide; [fallbackPx] without a
+     * print size. The image's dpi is then its real width over [widthMm] (see [dpiFor]).
      */
+    fun printPixels(widthMm: Float?, fallbackPx: Int): Int =
+        if (widthMm == null || widthMm <= 0f) fallbackPx
+        else Math.round(widthMm / 25.4f * PRINT_DPI).coerceIn(MIN_PRINT_PX, MAX_PRINT_PX)
+
+    /** The dpi that makes an image [widthPx] wide print [widthMm] wide; null without a print size. */
+    fun dpiFor(widthPx: Int, widthMm: Float?): Float? =
+        if (widthMm == null || widthMm <= 0f) null else widthPx * 25.4f / widthMm
+
+    /** Linear barcodes are drawn at about this resolution: sharp on paper, light enough for the preview. */
+    private const val BARCODE_DPI = 600f
+
+    /** No barcode image gets wider than this, however long its content. */
+    private const val MAX_BARCODE_PX = 8000
+
+    /**
+     * Draws a linear barcode from its [layout] (bars, digits, quiet zones, bearer bars). Each module
+     * is a whole number of pixels, so bars keep their exact proportions; the returned dpi makes the
+     * image print at the layout's size. A frame, if any, is added around it.
+     */
+    fun drawBarcode(
+        layout: BarcodeLayout,
+        foregroundColor: Int = Color.BLACK,
+        backgroundColor: Int = Color.WHITE,
+        frameType: QrFrame = QrFrame.NONE,
+        frameColor: Int = Color.BLACK
+    ): BarcodeImage? {
+        return try {
+            val wanted = Math.round(layout.moduleMm * BARCODE_DPI / 25.4f)
+            val px = wanted.coerceAtMost((MAX_BARCODE_PX / layout.width).toInt()).coerceAtLeast(1)
+            val pad = if (frameType == QrFrame.NONE) 0 else (8 * px).coerceAtLeast(40)
+            val width = Math.ceil((layout.width * px).toDouble()).toInt() + pad * 2
+            val height = Math.ceil((layout.height * px).toDouble()).toInt() + pad * 2
+            val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            drawBackground(canvas, width.toFloat(), height.toFloat(), backgroundColor, frameType)
+            if (frameType != QrFrame.NONE) {
+                val inset = pad * 0.25f
+                val rect = RectF(inset, inset, width - inset, height - inset)
+                drawGenericFrame(canvas, rect, frameType, frameColor, height.toFloat())
+            }
+            val barPaint = Paint().apply { color = foregroundColor; style = Paint.Style.FILL; isAntiAlias = false }
+            layout.bars.forEach { b ->
+                canvas.drawRect(pad + b.x * px, pad + b.y * px, pad + (b.x + b.w) * px, pad + (b.y + b.h) * px, barPaint)
+            }
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = foregroundColor
+                typeface = Typeface.MONOSPACE
+                textAlign = Paint.Align.CENTER
+            }
+            layout.texts.forEach { t ->
+                textPaint.textSize = t.size * px
+                canvas.drawText(t.text, pad + t.x * px, pad + t.baseline * px, textPaint)
+            }
+            BarcodeImage(bitmap, px * 25.4f / layout.moduleMm)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    /** Draws a wide stacked symbol (PDF417). [width] and [height] are the wanted size of the symbol. */
     fun generateBarcode(
         content: String,
         width: Int,
@@ -328,10 +405,20 @@ object QrGenerator {
                 val rect = RectF(borderMargin, borderMargin, finalWidth - borderMargin, finalHeight - borderMargin)
                 drawGenericFrame(canvas, rect, frameType, frameColor, finalHeight.toFloat())
             }
-            for (x in 0 until matrixWidth) {
-                for (y in 0 until matrixHeight) {
+            // One rectangle per run of dark pixels in a row: quick even at print sizes
+            val barPaint = Paint().apply { color = foregroundColor; style = Paint.Style.FILL; isAntiAlias = false }
+            for (y in 0 until matrixHeight) {
+                var x = 0
+                while (x < matrixWidth) {
                     if (bitMatrix.get(x, y)) {
-                        bitmap[x + horizontalPadding, y + verticalPadding] = foregroundColor
+                        val start = x
+                        while (x < matrixWidth && bitMatrix.get(x, y)) x++
+                        canvas.drawRect(
+                            (start + horizontalPadding).toFloat(), (y + verticalPadding).toFloat(),
+                            (x + horizontalPadding).toFloat(), (y + verticalPadding + 1).toFloat(), barPaint
+                        )
+                    } else {
+                        x++
                     }
                 }
             }

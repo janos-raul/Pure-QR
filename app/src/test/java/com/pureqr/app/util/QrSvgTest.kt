@@ -30,8 +30,10 @@ class QrSvgTest {
     @Test
     fun barcodeSvgIsWiderThanTall() {
         val svg = QrSvg.generate("12345", kind = BarcodeKind.CODE_128, foreground = black, background = white)!!
-        val viewBox = Regex("viewBox=\"0 0 (\\d+) (\\d+)\"").find(svg)!!.groupValues
-        assertTrue(viewBox[1].toInt() > viewBox[2].toInt())
+        val viewBox = Regex("viewBox=\"0 0 ([\\d.]+) ([\\d.]+)\"").find(svg)!!.groupValues
+        assertTrue(viewBox[1].toFloat() > viewBox[2].toFloat())
+        // Sized for print, in millimetres
+        assertTrue(Regex("width=\"[\\d.]+mm\"").containsMatchIn(svg))
     }
 
     @Test
@@ -56,5 +58,18 @@ class QrSvgTest {
             val svg = QrSvg.generate(text, kind = kind, foreground = black, background = white)
             assertTrue("${kind.label} gave no SVG", svg != null && svg.contains("<path"))
         }
+    }
+
+    @Test
+    fun `a print width sizes QR and 2D codes in mm`() {
+        val qr = QrSvg.generate("https://example.com", null, 0x000000, 0xFFFFFF, widthMm = 30f)!!
+        assertTrue(qr, qr.contains("width=\"30mm\" height=\"30mm\""))
+        val styled = QrSvg.generate("hi", null, 0x000000, 0xFFFFFF, com.pureqr.app.model.QrStyle(transparentBackground = true), widthMm = 25.5f)!!
+        assertTrue(styled, styled.contains("width=\"25.5mm\" height=\"25.5mm\""))
+        val pdf417 = QrSvg.generate("PDF417 sample", BarcodeKind.PDF_417, 0x000000, 0xFFFFFF, widthMm = 80f)!!
+        assertTrue(pdf417, pdf417.contains("width=\"80mm\""))
+        // Without a print size: 10 px per module, as before
+        val plain = QrSvg.generate("hi", null, 0x000000, 0xFFFFFF)!!
+        assertTrue(plain, Regex("width=\"\\d+\" height=\"\\d+\"").containsMatchIn(plain))
     }
 }

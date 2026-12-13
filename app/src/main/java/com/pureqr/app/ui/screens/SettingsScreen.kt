@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 //import androidx.compose.material.icons.filled.Warning
@@ -93,6 +94,17 @@ fun SettingsScreen(
                 },
                 onClick = { showThemeDialog = true }
             )
+            // Wallpaper colors exist from Android 12
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                val wallpaperColors by viewModel.wallpaperColors.collectAsState()
+                SettingsItem(
+                    icon = Icons.Default.Palette,
+                    title = "Wallpaper colors",
+                    subtitle = if (wallpaperColors) "On: the app takes its colors from your wallpaper. Tap for Pure-QR's indigo."
+                    else "Off: Pure-QR's own indigo. Tap to take the colors from your wallpaper.",
+                    onClick = { viewModel.setWallpaperColors(!wallpaperColors) }
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 

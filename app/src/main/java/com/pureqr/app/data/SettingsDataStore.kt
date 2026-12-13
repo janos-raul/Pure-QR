@@ -3,6 +3,7 @@ package com.pureqr.app.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -16,6 +17,14 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "se
 class SettingsDataStore(private val context: Context) {
     private val themeKey = stringPreferencesKey("theme_mode")
     private val scanResolutionKey = stringPreferencesKey("scan_resolution")
+    private val wallpaperColorsKey = booleanPreferencesKey("wallpaper_colors")
+
+    /** Android 12+: color the app from the wallpaper instead of Indigo Night. Off unless chosen. */
+    val wallpaperColors: Flow<Boolean> = context.dataStore.data.map { it[wallpaperColorsKey] ?: false }
+
+    suspend fun saveWallpaperColors(on: Boolean) {
+        context.dataStore.edit { it[wallpaperColorsKey] = on }
+    }
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data.map { preferences ->
         val name = preferences[themeKey] ?: ThemeMode.SYSTEM.name

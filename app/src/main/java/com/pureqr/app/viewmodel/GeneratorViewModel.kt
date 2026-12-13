@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.pureqr.app.model.BarcodeData
 import com.pureqr.app.model.BarcodeKind
 import com.pureqr.app.model.BarcodeShape
+import com.pureqr.app.util.BarcodeLayout
 import com.pureqr.app.model.ContactData
 import com.pureqr.app.model.EmailData
 import com.pureqr.app.model.EventData
@@ -62,11 +63,22 @@ data class GeneratorUiState(
     val cryptoContent: String = "",
     val barcodeContent: String = "",
     val barcodeFormat: BarcodeKind = BarcodeKind.CODE_128,
+    /** Linear barcodes: the digits or text under the bars. */
+    val barcodeShowText: Boolean = true,
+    /** Linear barcodes: printed width (quiet zones included) and bar height; null = standard size. */
+    val barcodeWidthMm: Float? = null,
+    val barcodeHeightMm: Float? = null,
+    /** The drawn linear barcode's geometry (its real size). */
+    val barcodeLayout: BarcodeLayout? = null,
+    /** QR codes and 2D barcodes: printed width of the whole image, frame included; null = no print size. */
+    val qrWidthMm: Float? = null,
+    /** Resolution of [qrBitmap] that prints it at its size; null when no size is set (PDFs fill the page). */
+    val imageDpi: Float? = null,
     val qrBitmap: Bitmap? = null,
     val logoBitmap: Bitmap? = null,
     val logoChoice: LogoChoice = LogoChoice.Auto,
     val logoColor: Int? = null, // null keeps each ready-made logo in its own color
-    val qrSize: Int = 512,
+    val qrSize: Int = 1024,
     val foregroundColor: Int = Color.BLACK,
     val backgroundColor: Int = Color.WHITE,
     val frameType: QrFrame = QrFrame.ROUNDED,
@@ -93,8 +105,9 @@ class GeneratorViewModel : ViewModel() {
     }
 
     /**
-     * Opening a screen from the home screen starts with empty fields, so nothing typed in another
-     * screen carries over. Your style (colors, frame, size) is kept; the logo goes back to automatic.
+     * Opening a screen from the home screen starts a new code: empty fields and the default style.
+     * Nothing typed or styled for another code carries over (a gradient or shape picked for one
+     * code would otherwise turn up, unasked, on the next).
      */
     fun startNew(type: QrType) {
         _uiState.update { fresh(it, type) }
@@ -103,14 +116,8 @@ class GeneratorViewModel : ViewModel() {
 
     private fun fresh(old: GeneratorUiState, type: QrType) = GeneratorUiState(
         qrType = type,
-        qrSize = old.qrSize,
-        foregroundColor = old.foregroundColor,
-        backgroundColor = old.backgroundColor,
-        frameType = old.frameType,
-        frameColor = old.frameColor,
-        style = old.style,
-        framePhrase = old.framePhrase,
-        phraseFont = old.phraseFont
+        qrSize = old.qrSize, // the image size, not part of the look
+        qrWidthMm = old.qrWidthMm // the print size suits the next code too
     )
 
     fun loadScannedData(type: QrType, data: Any, saveToHistory: Boolean = false) {
@@ -215,7 +222,26 @@ class GeneratorViewModel : ViewModel() {
     }
 
     fun setBarcodeFormat(kind: BarcodeKind) {
-        _uiState.update { it.copy(barcodeFormat = kind, barcodeContent = kind.sanitize(it.barcodeContent)) }
+        // Another format has another number of bars: its own standard size fits it best
+        _uiState.update {
+            it.copy(
+                barcodeFormat = kind,
+                barcodeContent = kind.sanitize(it.barcodeContent),
+                barcodeWidthMm = null,
+                barcodeHeightMm = null
+            )
+        }
+        generateQr()
+    }
+
+    fun setBarcodeShowText(show: Boolean) {
+        _uiState.update { it.copy(barcodeShowText = show) }
+        generateQr()
+    }
+
+    /** Printed size of a linear barcode; null for either goes back to the standard size. */
+    fun setBarcodeSize(widthMm: Float?, heightMm: Float?) {
+        _uiState.update { it.copy(barcodeWidthMm = widthMm, barcodeHeightMm = heightMm) }
         generateQr()
     }
 
@@ -262,6 +288,12 @@ class GeneratorViewModel : ViewModel() {
             is LogoChoice.Preset -> presetBitmap(choice.preset, state.logoColor)
             LogoChoice.Custom -> state.logoBitmap
         }
+    }
+
+    /** Print width in mm of QR codes and 2D barcodes; null removes the print size. */
+    fun setQrWidthMm(widthMm: Float?) {
+        _uiState.update { it.copy(qrWidthMm = widthMm) }
+        generateQr(skipHistory = true)
     }
 
     fun updateQrSize(size: Int) {
@@ -334,7 +366,9 @@ class GeneratorViewModel : ViewModel() {
             kind = if (state.qrType == QrType.BARCODE) state.barcodeFormat else null,
             foreground = state.foregroundColor,
             background = state.backgroundColor,
-            style = state.style
+            style = state.style,
+            layout = state.barcodeLayout,
+            widthMm = state.qrWidthMm
         )
     }
 
@@ -344,20 +378,35 @@ class GeneratorViewModel : ViewModel() {
             val content = contentFor(state)
 
             if (content.isBlank()) {
-                _uiState.update { it.copy(qrBitmap = null) }
+                _uiState.update { it.copy(qrBitmap = null, barcodeLayout = null, imageDpi = null) }
                 return@launch
             }
 
             _uiState.update { it.copy(isGenerating = true) }
 
             // Move heavy generation to a background thread
+            var layout: BarcodeLayout? = null
+            var dpi: Float? = null
             val bitmap = withContext(Dispatchers.Default) {
                 if (state.qrType == QrType.BARCODE) {
                     val kind = state.barcodeFormat
-                    if (kind.shape == BarcodeShape.SQUARE) {
+                    if (kind.shape == BarcodeShape.BARS) {
+                        layout = runCatching {
+                            BarcodeLayout.build(kind, content, state.barcodeShowText, state.barcodeWidthMm, state.barcodeHeightMm)
+                        }.getOrNull()
+                        layout?.let {
+                            QrGenerator.drawBarcode(
+                                it,
+                                foregroundColor = state.foregroundColor,
+                                backgroundColor = state.backgroundColor,
+                                frameType = state.frameType,
+                                frameColor = state.frameColor
+                            )
+                        }?.also { dpi = it.dpi }?.bitmap
+                    } else if (kind.shape == BarcodeShape.SQUARE) {
                         QrGenerator.generateQrCode(
                             content,
-                            state.qrSize,
+                            QrGenerator.printPixels(state.qrWidthMm, state.qrSize),
                             frameType = state.frameType,
                             frameColor = state.frameColor,
                             foregroundColor = state.foregroundColor,
@@ -365,22 +414,24 @@ class GeneratorViewModel : ViewModel() {
                             format = kind.format
                         )
                     } else {
+                        // The image adds 60 px of margin on each side
+                        val width = QrGenerator.printPixels(state.qrWidthMm, 920) - 120
                         QrGenerator.generateBarcode(
                             content,
-                            width = 800,
-                            height = if (kind.shape == BarcodeShape.WIDE) 300 else 400,
+                            width = width,
+                            height = width * 3 / 8,
                             foregroundColor = state.foregroundColor,
                             backgroundColor = state.backgroundColor,
                             frameType = state.frameType,
                             frameColor = state.frameColor,
                             format = kind.format,
-                            showText = kind.shape == BarcodeShape.BARS
+                            showText = false
                         )
                     }
                 } else {
                     QrGenerator.generateQrCode(
                         content,
-                        state.qrSize,
+                        QrGenerator.printPixels(state.qrWidthMm, state.qrSize),
                         frameType = state.frameType,
                         frameColor = state.frameColor,
                         foregroundColor = state.foregroundColor,
@@ -393,7 +444,8 @@ class GeneratorViewModel : ViewModel() {
                 }
             }
 
-            _uiState.update { it.copy(qrBitmap = bitmap, isGenerating = false) }
+            if (layout == null && bitmap != null) dpi = QrGenerator.dpiFor(bitmap.width, state.qrWidthMm)
+            _uiState.update { it.copy(qrBitmap = bitmap, barcodeLayout = layout, imageDpi = dpi, isGenerating = false) }
 
             if (!skipHistory) {
                 scheduleSaveToHistory(content, state.qrType, state.barcodeFormat.name.takeIf { state.qrType == QrType.BARCODE })

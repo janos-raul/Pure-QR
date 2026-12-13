@@ -80,7 +80,11 @@ object PdfExporter {
         }
     }
 
-    fun generateQrPdf(context: Context, bitmap: Bitmap, title: String?, fileName: String): Uri? {
+    /**
+     * A one-page A4 PDF of the code. With [dpi] (barcodes), the code is placed at its real printed
+     * size, shrunk only if it would not fit the page; otherwise it fills 70% of the page width.
+     */
+    fun generateQrPdf(context: Context, bitmap: Bitmap, title: String?, fileName: String, dpi: Float? = null): Uri? {
         val pdfDocument = PdfDocument()
         
         // A4 size in points (1/72 inch)
@@ -101,7 +105,8 @@ object PdfExporter {
         }
 
         // Draw QR Bitmap centered
-        val qrWidth = (pageWidth * 0.7f) // 70% of page width
+        val maxWidth = pageWidth - 72f // half-inch margins
+        val qrWidth = if (dpi != null) minOf(bitmap.width / dpi * 72f, maxWidth) else pageWidth * 0.7f
         val qrHeight = qrWidth * bitmap.height / bitmap.width // keep the shape: codes with a phrase are taller
         val left = (pageWidth - qrWidth) / 2f
         val top = (pageHeight - qrHeight) / 2f

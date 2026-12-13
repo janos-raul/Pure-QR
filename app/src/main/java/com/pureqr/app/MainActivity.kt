@@ -81,7 +81,8 @@ class MainActivity : ComponentActivity() {
             val generatorViewModel: GeneratorViewModel = viewModel()
             val historyViewModel: HistoryViewModel = viewModel()
 
-            PureQRTheme(darkTheme = darkTheme) {
+            val wallpaperColors by settingsViewModel.wallpaperColors.collectAsState()
+            PureQRTheme(darkTheme = darkTheme, dynamicColor = wallpaperColors) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

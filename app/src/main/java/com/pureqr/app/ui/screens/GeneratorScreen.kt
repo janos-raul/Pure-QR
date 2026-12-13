@@ -1,5 +1,6 @@
 package com.pureqr.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -56,6 +58,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pureqr.app.R
@@ -72,6 +75,7 @@ import com.pureqr.app.util.QrGenerator
 import com.pureqr.app.model.QrColor
 import com.pureqr.app.model.QrFrame
 import com.pureqr.app.model.QrType
+import com.pureqr.app.model.BarcodeInput
 import com.pureqr.app.model.BarcodeKind
 import com.pureqr.app.model.BarcodeShape
 import com.pureqr.app.util.EventDates
@@ -84,13 +88,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.pureqr.app.util.FileSaver
 import com.pureqr.app.util.PdfExporter
 import com.pureqr.app.viewmodel.GeneratorUiState
+import com.pureqr.app.util.BarcodeLayout
 import com.pureqr.app.viewmodel.GeneratorViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GeneratorScreen(
     type: QrType,
@@ -120,11 +125,11 @@ fun GeneratorScreen(
 
             when (selectedType) {
                 ExportType.PRINT -> {
-                    val uri = PdfExporter.generateQrPdf(context, bitmap, title, defaultName)
+                    val uri = PdfExporter.generateQrPdf(context, bitmap, title, defaultName, uiState.imageDpi)
                     uri?.let { PdfExporter.printPdf(context, it, defaultName) }
                 }
                 ExportType.SHARE -> {
-                    FileSaver.shareQrCode(context, bitmap, defaultName)
+                    FileSaver.shareQrCode(context, bitmap, defaultName, uiState.imageDpi)
                 }
                 else -> {
                     exportType = selectedType
@@ -137,8 +142,10 @@ fun GeneratorScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) },
         topBar = {
+            // A slim bar: the code and the form need the room, more so with the keyboard up
             TopAppBar(
-                title = { Text(type.label) },
+                title = { Text(type.label, style = MaterialTheme.typography.titleMedium) },
+                expandedHeight = 48.dp,
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -188,7 +195,7 @@ fun GeneratorScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                QrPreviewCard(uiState.qrBitmap, type, uiState.barcodeFormat)
+                QrPreviewCard(uiState.qrBitmap, type, uiState.barcodeFormat, barcodeNote(uiState))
                 SpacerPadding(24)
                 QrActionButtons(
                     uiState = uiState,
@@ -201,7 +208,7 @@ fun GeneratorScreen(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
         ) {
             if (useTwoPane) {
                 Row(
@@ -213,20 +220,35 @@ fun GeneratorScreen(
                     previewSection(Modifier.weight(1f))
                 }
             } else {
+                // While the keyboard is up it covers most of the screen: a small preview stays
+                // pinned on top so the code can be watched while typing.
+                val keyboardOpen = WindowInsets.isImeVisible
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    QrPreviewCard(uiState.qrBitmap, type, uiState.barcodeFormat)
-                    SpacerPadding(24)
-                    inputSection(Modifier)
-                    SpacerPadding(32)
-                    QrActionButtons(
-                        uiState = uiState,
-                        onExport = handleImmediateExport
-                    )
+                    if (keyboardOpen) {
+                        QrPreviewCard(uiState.qrBitmap, type, uiState.barcodeFormat, barcodeNote(uiState), compact = true)
+                        SpacerPadding(8)
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (!keyboardOpen) {
+                            QrPreviewCard(uiState.qrBitmap, type, uiState.barcodeFormat, barcodeNote(uiState))
+                            SpacerPadding(16)
+                        }
+                        inputSection(Modifier)
+                        SpacerPadding(32)
+                        QrActionButtons(
+                            uiState = uiState,
+                            onExport = handleImmediateExport
+                        )
+                    }
                 }
             }
         }
@@ -247,7 +269,7 @@ fun GeneratorScreen(
                     when (currentExportType) {
                         ExportType.SAVE_PNG -> {
                             uiState.qrBitmap?.let { bitmap ->
-                                val uri = FileSaver.saveQrToGallery(context, bitmap, finalName)
+                                val uri = FileSaver.saveQrToGallery(context, bitmap, finalName, uiState.imageDpi)
                                 if (uri != null) {
                                     scope.launch { snackBarHostState.showSnackbar("Saved to Pictures: $finalName") }
                                 }
@@ -256,7 +278,7 @@ fun GeneratorScreen(
                         ExportType.PDF -> {
                             uiState.qrBitmap?.let { bitmap ->
                                 val title = qrTitle(type, uiState)
-                                val uri = PdfExporter.generateQrPdf(context, bitmap, title, finalName)
+                                val uri = PdfExporter.generateQrPdf(context, bitmap, title, finalName, uiState.imageDpi)
                                 if (uri != null) {
                                     scope.launch {
                                         val result = snackBarHostState.showSnackbar(
@@ -431,26 +453,36 @@ private fun ExportChip(
 }
 
 @Composable
-fun QrPreviewCard(bitmap: Bitmap?, type: QrType, barcodeKind: BarcodeKind = BarcodeKind.CODE_128) {
+fun QrPreviewCard(
+    bitmap: Bitmap?,
+    type: QrType,
+    barcodeKind: BarcodeKind = BarcodeKind.CODE_128,
+    /** Shown in place of "Start typing" when a barcode cannot be drawn yet (too few digits, wrong check digit). */
+    note: BarcodeInput? = null,
+    /** A small version, pinned above the form while the keyboard is open. */
+    compact: Boolean = false
+) {
     // Stripes and stacked symbols are wide; Data Matrix and Aztec are square like a QR code
     val isBarcode = type == QrType.BARCODE && barcodeKind.shape != BarcodeShape.SQUARE
+    // The box takes the picture's own shape (a phrase under a QR code makes it taller than wide),
+    // so no blank band is left around it
+    val ratio = bitmap?.let { it.width.toFloat() / it.height } ?: if (isBarcode) 2f else 1f
 
     Surface(
-        modifier = Modifier.padding(8.dp),
-        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier.padding(if (compact) 4.dp else 8.dp),
+        shape = RoundedCornerShape(if (compact) 20.dp else 28.dp),
         color = Color.White,
         shadowElevation = 6.dp
     ) {
         Box(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(if (compact) 8.dp else 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            val targetModifier = if (isBarcode) {
-                Modifier.fillMaxWidth().height(280.dp)
-            } else {
-                // A phrase under the code makes the picture taller than wide
-                val ratio = bitmap?.let { it.width.toFloat() / it.height } ?: 1f
-                Modifier.width(280.dp).aspectRatio(ratio)
+            val targetModifier = when {
+                compact && bitmap == null -> Modifier.fillMaxWidth().height(56.dp)
+                compact -> Modifier.height(if (isBarcode) 140.dp else 150.dp).aspectRatio(ratio)
+                isBarcode -> Modifier.fillMaxWidth().aspectRatio(ratio)
+                else -> Modifier.width(280.dp).aspectRatio(ratio)
             }
 
             Box(
@@ -471,17 +503,21 @@ fun QrPreviewCard(bitmap: Bitmap?, type: QrType, barcodeKind: BarcodeKind = Barc
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(
-                                Icons.Default.QrCode,
-                                contentDescription = null,
-                                modifier = Modifier.size(64.dp),
-                                tint = Color.LightGray
-                            )
-                            Spacer(Modifier.height(12.dp))
+                            if (!compact) {
+                                Icon(
+                                    Icons.Default.QrCode,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(64.dp),
+                                    tint = Color.LightGray
+                                )
+                                Spacer(Modifier.height(12.dp))
+                            }
                             Text(
-                                stringResource(R.string.start_typing),
-                                color = Color.Gray,
-                                style = MaterialTheme.typography.bodyMedium
+                                note?.message ?: stringResource(R.string.start_typing),
+                                color = if (note?.isError == true) MaterialTheme.colorScheme.error else Color.Gray,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 16.dp)
                             )
                         }
                     }
@@ -489,6 +525,17 @@ fun QrPreviewCard(bitmap: Bitmap?, type: QrType, barcodeKind: BarcodeKind = Barc
             }
         }
     }
+}
+
+/**
+ * Why a barcode is not drawn yet, for the preview: the field's own hint hides under the keyboard.
+ * Digit formats (EAN, UPC, ITF) state their rule before anything is typed, as they draw only when complete.
+ */
+private fun barcodeNote(state: GeneratorUiState): BarcodeInput? {
+    if (state.qrType != QrType.BARCODE) return null
+    val kind = state.barcodeFormat
+    if (state.barcodeContent.isEmpty() && !kind.digitsOnly) return null
+    return kind.check(state.barcodeContent).takeIf { it.content == null }
 }
 
 @Composable
@@ -560,16 +607,19 @@ fun QrCustomizationSection(
     }
 
     val hasLogoTab = uiState.qrType != QrType.BARCODE
-    val tabs = if (hasLogoTab) listOf("Colors", "Shape", "Frame", "Logo") else listOf("Colors", "Frame")
+    val isLinearBarcode = uiState.qrType == QrType.BARCODE && uiState.barcodeFormat.shape == BarcodeShape.BARS
+    val tabs = when {
+        hasLogoTab -> listOf("Colors", "Shape", "Frame", "Logo", "Size")
+        else -> listOf("Colors", "Frame", "Size")
+    }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     if (selectedTab >= tabs.size) selectedTab = 0
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -586,7 +636,11 @@ fun QrCustomizationSection(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Five tabs are wider than a phone card: the row scrolls sideways
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState())
+            ) {
                 tabs.forEachIndexed { index, title ->
                     FilterChip(
                         selected = selectedTab == index,
@@ -656,6 +710,7 @@ fun QrCustomizationSection(
                         }
                     }
                     "Shape" -> ShapeSection(uiState, viewModel)
+                    "Size" -> if (isLinearBarcode) BarcodeSizeSection(uiState, viewModel) else QrSizeSection(uiState, viewModel)
                     "Frame" -> {
                         FrameSelection(
                             selectedFrame = uiState.frameType,
@@ -1422,10 +1477,8 @@ fun QrInputFields(
                 val kind = uiState.barcodeFormat
                 val result = kind.check(uiState.barcodeContent)
 
-                Text("Format", style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(8.dp))
-                BarcodeFormatChips(selected = kind, onSelected = { viewModel.setBarcodeFormat(it) })
-                SpacerPadding(16)
+                BarcodeFormatPicker(selected = kind, onSelected = { viewModel.setBarcodeFormat(it) })
+                SpacerPadding(8)
 
                 OutlinedTextField(
                     value = uiState.barcodeContent,
@@ -1442,7 +1495,8 @@ fun QrInputFields(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(result.message ?: kind.hint, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
-                            Text("${uiState.barcodeContent.length}/${kind.maxLength}")
+                            val length = uiState.barcodeContent.length
+                            Text("$length/${kind.counterLimit(length)}")
                         }
                     }
                 )
@@ -1451,30 +1505,58 @@ fun QrInputFields(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** The barcode format, picked from a menu grouped by use: one line on screen instead of a wall of chips. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BarcodeFormatChips(selected: BarcodeKind, onSelected: (BarcodeKind) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("Linear" to BarcodeKind.entries.filter { !it.is2D }, "2D" to BarcodeKind.entries.filter { it.is2D })
-            .forEach { (title, kinds) ->
+private fun BarcodeFormatPicker(selected: BarcodeKind, onSelected: (BarcodeKind) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selected.label,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = { Text("Format") },
+            supportingText = { Text(selected.use) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            BarcodeKind.grouped.forEachIndexed { index, (group, kinds) ->
+                if (index > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp))
                 Text(
-                    text = title,
+                    group.label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    kinds.forEach { kind ->
-                        FilterChip(
-                            selected = kind == selected,
-                            onClick = { onSelected(kind) },
-                            label = { Text(kind.label) }
-                        )
-                    }
+                kinds.forEach { kind ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(kind.label, style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    kind.use,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        },
+                        trailingIcon = if (kind == selected) {
+                            { Icon(Icons.Default.Check, contentDescription = "Selected") }
+                        } else null,
+                        onClick = {
+                            onSelected(kind)
+                            expanded = false
+                        },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                    )
                 }
             }
+        }
     }
 }
 
@@ -1635,6 +1717,161 @@ private fun ShapeSection(uiState: GeneratorUiState, viewModel: GeneratorViewMode
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/**
+ * Linear barcodes: the text under the bars, and the printed size. The fields show the size in use;
+ * a valid number applies at once, and the PDF, PNG (its dpi) and SVG all keep that size.
+ */
+@Composable
+private fun BarcodeSizeSection(uiState: GeneratorUiState, viewModel: GeneratorViewModel) {
+    val kind = uiState.barcodeFormat
+    val layout = uiState.barcodeLayout
+    // What the user typed; null shows the size in use (the standard one until they change it)
+    var widthInput by remember(kind) { mutableStateOf<String?>(null) }
+    var heightInput by remember(kind) { mutableStateOf<String?>(null) }
+    fun mm(v: Float) = String.format(Locale.US, "%.1f", v)
+    fun parse(text: String) = text.replace(',', '.').toFloatOrNull()
+    val widthRange = 10f..400f
+    val heightRange = 3f..150f
+    val widthValue = widthInput?.let(::parse)
+    val heightValue = heightInput?.let(::parse)
+    val widthBad = widthInput != null && (widthValue == null || widthValue !in widthRange)
+    val heightBad = heightInput != null && (heightValue == null || heightValue !in heightRange)
+
+    fun apply(w: String?, h: String?) {
+        val wv = w?.let(::parse)?.takeIf { it in widthRange } ?: uiState.barcodeWidthMm
+        val hv = h?.let(::parse)?.takeIf { it in heightRange } ?: uiState.barcodeHeightMm
+        viewModel.setBarcodeSize(wv, hv)
+    }
+
+    ToggleRow(
+        title = if (kind.isRetail) "Digits under the bars" else "Text under the bars",
+        checked = uiState.barcodeShowText,
+        onChange = { viewModel.setBarcodeShowText(it) }
+    )
+    Text("Print size", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            value = widthInput ?: layout?.let { mm(it.widthMm) }.orEmpty(),
+            onValueChange = { widthInput = it; apply(it, heightInput) },
+            label = { Text("Width (mm)") },
+            supportingText = { Text(if (widthBad) "10 to 400" else "Margins included") },
+            isError = widthBad,
+            singleLine = true,
+            enabled = layout != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.weight(1f)
+        )
+        OutlinedTextField(
+            value = heightInput ?: mm(uiState.barcodeHeightMm ?: BarcodeLayout.defaultBarHeightMm(kind)),
+            onValueChange = { heightInput = it; apply(widthInput, it) },
+            label = { Text("Bar height (mm)") },
+            supportingText = { Text(if (heightBad) "3 to 150" else "Without the text") },
+            isError = heightBad,
+            singleLine = true,
+            enabled = layout != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.weight(1f)
+        )
+    }
+    if (layout != null) {
+        val thin = layout.moduleMm < BarcodeLayout.THIN_MODULE_MM
+        Text(
+            if (thin) "The narrowest bars are only ${String.format(Locale.US, "%.2f", layout.moduleMm)} mm: they may not scan. Make the code wider or its content shorter."
+            else "Narrowest bar ${String.format(Locale.US, "%.2f", layout.moduleMm)} mm. PDF and print use this size; PNG and SVG keep it too.",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (thin) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    } else {
+        Text(
+            "Type the barcode's content to set its size.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    if (uiState.barcodeWidthMm != null || uiState.barcodeHeightMm != null) {
+        TextButton(onClick = {
+            widthInput = null
+            heightInput = null
+            viewModel.setBarcodeSize(null, null)
+        }) { Text("Back to the standard size") }
+    }
+}
+
+/**
+ * QR codes and 2D barcodes: an optional print width. Unset, images are drawn at a fixed size and
+ * PDFs fill the page; set, the PNG (its dpi), the PDF and the SVG all keep that width.
+ */
+@Composable
+private fun QrSizeSection(uiState: GeneratorUiState, viewModel: GeneratorViewModel) {
+    // What the user typed; null shows the width in use
+    var input by remember { mutableStateOf<String?>(null) }
+    fun mm(v: Float) = String.format(Locale.US, "%.1f", v).removeSuffix(".0")
+    val range = 10f..400f
+    val typed = input?.replace(',', '.')?.toFloatOrNull()
+    val bad = !input.isNullOrBlank() && (typed == null || typed !in range)
+    val width = uiState.qrWidthMm
+    val isQr = uiState.qrType != QrType.BARCODE
+
+    Text("Print size", style = MaterialTheme.typography.titleSmall)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.horizontalScroll(rememberScrollState())
+    ) {
+        listOf(20f, 30f, 50f, 100f).forEach { preset ->
+            FilterChip(
+                selected = width == preset,
+                onClick = { input = null; viewModel.setQrWidthMm(preset) },
+                label = { Text("${mm(preset / 10f)} cm") }
+            )
+        }
+    }
+    OutlinedTextField(
+        value = input ?: width?.let(::mm).orEmpty(),
+        onValueChange = { text ->
+            input = text
+            val v = text.replace(',', '.').toFloatOrNull()
+            when {
+                text.isBlank() -> viewModel.setQrWidthMm(null)
+                v != null && v in range -> viewModel.setQrWidthMm(v)
+            }
+        },
+        label = { Text("Width (mm)") },
+        placeholder = { Text("Not set") },
+        supportingText = { Text(if (bad) "10 to 400" else "The whole image, frame included") },
+        isError = bad,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth()
+    )
+    val bitmap = uiState.qrBitmap
+    val dpi = uiState.imageDpi
+    val readout = when {
+        width == null -> "No print size: images are ${bitmap?.width ?: uiState.qrSize} px wide and PDFs fill the page. " +
+            "Set a width to print the code at its real size."
+        bitmap == null -> "Type the content to draw the code at this size."
+        else -> buildString {
+            append("Image ${bitmap.width} × ${bitmap.height} px at ${dpi?.let { Math.round(it) } ?: "?"} dpi. ")
+            append("PNG, PDF and SVG keep this size.")
+            // Rule of thumb: a phone reads a code from about ten times its width
+            if (isQr) append(" Phones read it from up to about ${mm(width)} cm away.")
+        }
+    }
+    Text(readout, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (width != null && width < 20f) {
+        Text(
+            "Codes this small need short content. Test a print before you print many.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
+    }
+    if (width != null) {
+        TextButton(onClick = { input = null; viewModel.setQrWidthMm(null) }) { Text("No print size") }
     }
 }
 
